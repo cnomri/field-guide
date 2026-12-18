@@ -92,6 +92,12 @@ section{margin-top:38px}
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .card+.card{margin-top:12px}
+details.past{margin-top:12px}
+details.past summary{min-height:46px;display:flex;align-items:center;gap:8px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink-2);font-size:14.5px;list-style:none;cursor:pointer}
+details.past summary::-webkit-details-marker{display:none}
+details.past summary::before{content:"+";font-size:18px;color:var(--mute)}
+details.past[open] summary::before{content:"–"}
+details.past[open] summary{margin-bottom:12px}
 .card h3{font-size:26px}
 .card .where{color:var(--mute);font-size:14px;margin-top:4px}
 .card h3+.where{margin-bottom:2px}
@@ -202,6 +208,10 @@ section{margin-top:38px}
 .go{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--accent);transition:transform .12s var(--ease),background .12s}
 .go:active{transform:scale(.9);background:var(--accent-soft)}
 .go svg{width:21px;height:21px}
+.live .go.say{width:auto;height:44px;display:inline-flex;align-items:center;gap:7px;margin:12px 0 0;padding:0 18px 0 13px;border-radius:99px;background:var(--accent);color:var(--paper);font-size:15px;font-weight:600}
+.live .go.say.ghost{background:none;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+.live .go.say svg{width:18px;height:18px}
+a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap;padding:6px 0}
 .tl li::before{content:"";position:absolute;left:68.5px;top:8px;bottom:-8px;width:1px;background:var(--line)}
 .tl li:last-child::before{display:none}
 .tl li:last-child{padding-bottom:0}
@@ -445,6 +455,9 @@ section{margin-top:38px}
 .doclist svg{width:22px;height:22px;color:var(--accent)}
 .doclist b{font-weight:600;display:block;line-height:1.25}
 .doclist small{color:var(--mute);font-size:13px}
+#people .kv{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px}
+#people .kv dt{padding:6px 0}
+#people .kv a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap;font-weight:600}
 
 /* money */
 .big{font-family:var(--serif);font-size:68px;line-height:.95;letter-spacing:-.02em}
@@ -524,7 +537,7 @@ section{margin-top:38px}
 #lock{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:28px;text-align:center;background:var(--paper)}
 #lock[hidden]{display:none}
 #lock h1{font-size:44px}
-#lock p{color:var(--ink-2);margin-top:10px;max-width:30ch}
+#lock p{color:var(--ink-2);margin:10px auto 0;max-width:30ch}
 #lock input{margin-top:18px;width:100%;max-width:320px;font-size:16px;padding:13px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
 
 .fadein{animation:fadein .34s var(--ease) both}
@@ -629,6 +642,7 @@ body[data-turn=back] .fadein{animation-name:turnb}
   .p-wallet #flights,.p-wallet #stays,.p-wallet #insurance{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;align-items:start}
   .p-wallet #flights>.sec-h,.p-wallet #stays>.sec-h,.p-wallet #insurance>.sec-h,.p-wallet #flights>.fine{grid-column:1/-1;margin:0}
   .p-wallet .card+.card,.p-wallet .pass+.pass{margin-top:0}
+  .p-wallet details.past{grid-column:1/-1;margin-top:0}
   .p-wallet #car{grid-column:1;grid-row:span 2}
   .p-wallet #docs,.p-wallet #people{grid-column:2}
 
@@ -657,6 +671,9 @@ body[data-turn=back] .fadein{animation-name:turnb}
 let T, S, ART = {}, MAP = null, PL = null;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Text with its phone numbers made tappable. A number needs a dash and ten digits or more, so dates and booking codes stay plain. A US number gets +1. */
+const dial = n => { const x = n.replace(/\D/g, ''); return n[0] === '+' ? '+' + x : x.length === 10 ? '+1' + x : x.length === 11 && x[0] === '1' ? '+' + x : x; };
+const rich = s => esc(s).replace(/\+?\d[\d-]{8,}\d/g, n => n.includes('-') && n.replace(/\D/g, '').length >= 10 ? `<a class="tel" href="tel:${dial(n)}">${n}</a>` : n);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
@@ -741,6 +758,7 @@ function light(d) {
 }
 const stayOf = id => T.stays.find(s => s.id === id);
 const scenesOf = d => (S[d.date] || {scenes: []}).scenes;
+const storyTitle = d => d.story_title || (S[d.date] ? S[d.date].title : d.title);   /* the trip record names the day; the story file can lag a replan */
 const focus = sc => sc && sc.focus ? `--fx:${Math.round(sc.focus[0]*100)}%;--fy:${Math.round(sc.focus[1]*100)}%` : '';
 const flightsOn = date => T.flights.filter(f => f.date === date || (f.to.date === date));
 const km = n => n ? (n >= 10 ? Math.round(n) : n) + ' km' : '—';
@@ -756,6 +774,7 @@ function stayCard(s, opts = {}) {
   return `<article class="card" ${opts.noid ? '' : `id="stay-${s.id}"`}>
     <div class="row" style="align-items:flex-start"><h3>${esc(s.hotel)}</h3><span class="chip ${s.payment_bucket}" style="margin-top:4px">${esc(s.payment)}</span></div>
     <p class="where">${esc(nights)} · ${esc(s.city)}</p>
+    ${codeBtn(s.id === 'new-york' ? 'Reservation' : 'Confirmation', s.confirmation)}
     <dl class="kv">
       <dt>Address</dt><dd>${esc(s.address.replace(', United States', ''))}</dd>
       <dt>Check-in</dt><dd>${esc(s.check_in)}</dd>
@@ -765,7 +784,6 @@ function stayCard(s, opts = {}) {
       <dt>Deposit</dt><dd>${esc(s.deposit)}</dd>
       <dt>Cancel</dt><dd>${esc(s.cancel)}</dd>
     </dl>
-    ${codeBtn(s.id === 'new-york' ? 'Reservation' : 'Confirmation', s.confirmation)}
     <div class="acts">
       <a class="btn" href="${maps}" target="_blank" rel="noopener">${I.pin}Directions</a>
       ${s.phone ? `<a class="btn ghost" href="tel:${s.phone.replace(/\s/g, '')}">${I.phone}Call</a>` : ''}
@@ -810,10 +828,11 @@ const mapsQ = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeUR
 function goTo(st) {
   return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(st.hotel + ', ' + st.address);
 }
-/* The pin beside a step opens that place in Maps. A check-in step opens the hotel. */
-function stopGo(d, s) {
+/* The pin beside a step opens that place in Maps. A check-in step opens the hotel. On the live card it is a labelled button that opens the way there: 1 filled, 2 outlined. */
+function stopGo(d, s, say) {
   const st = d.stay && stayOf(d.stay), bed = !s.map && st && /^Check In\b/i.test(s.what);
   if (!s.map && !bed) return '';
+  if (say) return `<a class="go say${say === 2 ? ' ghost' : ''}" href="${bed ? goTo(st) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(s.map)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(bed ? st.hotel : s.map)}">${I.pin}Directions</a>`;
   return `<a class="go" href="${bed ? goTo(st) : mapsQ(s.map)}" target="_blank" rel="noopener" aria-label="Open ${esc(bed ? st.hotel : s.map)} in Maps">${I.pin}</a>`;
 }
 /* Whole-day Google Maps route button, derived from trip.json at build time. */
@@ -836,7 +855,7 @@ function timeline(d, live) {
   return `<ol class="tl" data-live="tl">${d.stops.map((s, i) => {
     const x = ts[i]; let cls = '';
     if (live && x) cls = now >= x.end && !x.open ? 'past' : now >= x.a ? 'now' : '';
-    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${esc(s.detail)}</p></div>${stopGo(d, s)}</li>`;
+    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}</li>`;
   }).join('')}</ol>`;
 }
 /* In your hand: the papers this hour calls for, first on the page. A flight that leaves today or within 14 hours, then the bed you check into today. */
@@ -880,13 +899,14 @@ function liveCard(d) {
   }
   const rb = routeBtn(d, true);
   if (!cur && !nxt && !sky && !tom && !rb) return '<div data-live="card"></div>';
+  const goNow = cur ? stopGo(d, cur, 1) : '', goNext = nxt ? stopGo(d, nxt, goNow ? 2 : 1) : '';
   return `<div class="live" data-live="card">
-    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${esc(cur.detail)}</p></div>${stopGo(d, cur)}</div>` : ''}
-    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${esc(nxt.detail)}</p>`}</div>${stopGo(d, nxt)}</div>` : ''}
+    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${goNow}</div></div>` : ''}
+    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${goNext}</div></div>` : ''}
     ${tom}
-    ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Home ${home}</span>` : ''}</div>` : ''}
+    ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Israel ${home}</span>` : ''}</div>` : ''}
     ${rb}
-    ${st && !flying ? `<div class="acts"><a class="btn ${rb ? 'ghost' : ''}" href="${goTo(st)}" target="_blank" rel="noopener">${I.pin}Go to ${esc(st.short.split(' · ')[0])}</a>${st.phone ? `<a class="btn ghost" href="tel:${st.phone.replace(/\s/g, '')}" aria-label="Call the hotel">${I.phone}Call</a>` : ''}</div>` : ''}
+    ${st && !flying ? `<div class="acts"><a class="btn${rb || goNow || goNext ? ' ghost' : ''}" href="${goTo(st)}" target="_blank" rel="noopener">${I.pin}Go to ${esc(st.short.split(' · ')[0])}</a>${st.phone ? `<a class="btn ghost" href="tel:${st.phone.replace(/\s/g, '')}" aria-label="Call the hotel">${I.phone}Call</a>` : ''}</div>` : ''}
   </div>`;
 }
 /* The day as one bar: night, daylight, the plan's stops and, on a live day, where the clock is. */
@@ -904,7 +924,7 @@ function daybar(d, live) {
 }
 function driveLine(d) {
   const x = d.drive_direct; if (!x) return '';
-  return `<p class="fine">${x.round_trip ? `${esc(x.from)} to ${esc(x.to)} and back` : `${esc(x.from)} to ${esc(x.to)}`}: ${lasts(x.minutes)} at the wheel, ${x.km} km via ${esc(x.via)}, without stops. ${esc(x.source)}, read ${fmt(x.checked, false)}.</p>`;
+  return `<p class="fine">${x.round_trip && !/\bback$/.test(x.to) ? `${esc(x.from)} to ${esc(x.to)} and back` : `${esc(x.from)} to ${esc(x.to)}`}: ${lasts(x.minutes)} at the wheel, ${x.km} km via ${esc(x.via)}, without stops. ${esc(x.source)}, read ${fmt(x.checked, false)}.</p>`;
 }
 function dayText(d) {
   const st = d.stay && stayOf(d.stay), x = d.drive_direct, r = d.day_route;
@@ -926,7 +946,7 @@ function todos(list) {
   const done = store.get('hq-done', {});
   return `<ul class="todo">${list.map(o => `<li class="${done[o.id] ? 'done' : ''}" data-todo="${o.id}">
     <button aria-label="Mark done">${I.check}</button>
-    <div><span class="tag ${o.urgency === 'urgent' ? '' : 'calm'}">${o.urgency === 'urgent' ? 'Urgent' : o.urgency === 'before-flight' ? 'Before the flight' : o.urgency === 'on-trip' ? (o.date ? fmt(o.date, false) : 'On the trip') : 'Soon'} · ${esc(o.owner)}</span><b>${esc(o.title)}</b><p>${esc(o.detail)}</p>${o.contact ? `<p>${esc(o.contact)}</p>` : ''}</div></li>`).join('')}</ul>`;
+    <div><span class="tag ${o.urgency === 'urgent' ? '' : 'calm'}">${o.urgency === 'urgent' ? 'Urgent' : o.urgency === 'before-flight' ? 'Before the flight' : o.urgency === 'on-trip' ? (o.date ? fmt(o.date, false) : 'On the trip') : 'Soon'} · ${esc(o.owner)}</span><b>${esc(o.title)}</b><p>${rich(o.detail)}</p>${o.contact ? `<p>${rich(o.contact)}</p>` : ''}</div></li>`).join('')}</ul>`;
 }
 /* The day in one line: time at the wheel, distance on foot, tonight's bed. */
 function facts(d) {
@@ -1251,7 +1271,7 @@ function dayBody(d, live, extra = '') {
       ${d.links.length ? `<div class="links">${d.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${I.arrow}${esc(l.label)}</a>`).join('')}</div>` : ''}</section>
     ${extra}
     ${dayMap(d)}
-    <section class="aside"><div class="sec-h"><h2>If things go sideways</h2></div><p>${esc(d.plan_b)}</p></section>
+    <section class="aside"><div class="sec-h"><h2>If things go sideways</h2></div><p>${rich(d.plan_b)}</p></section>
     ${placesFor(d)}
     ${st ? `<section><div class="sec-h"><h2>Tonight's bed</h2></div>${stayCard(st)}</section>` : ''}
     ${weather(d)}
@@ -1265,7 +1285,7 @@ function cover(d, meta, back) {
   return `<header class="cover" style="${focus(sc[0])}">${sc[0] ? `<img src="${art(sc[0].art)}" alt="">` : ''}
     <div class="c-top">${back ? `<a class="glass" href="#/journey" aria-label="Back to the journey">${I.back}</a>` : '<span class="mark">Field Guide</span>'}
       <div class="grp"><button class="glass" data-send="${d.date}" aria-label="Send this day's plan">${I.send}</button>${filmOf(d.date) ? `<button class="glass" data-film="${d.date}" aria-label="Play the film of this day">${I.play}</button>` : sc.length ? `<button class="glass" data-story="${d.date}" data-at="0" aria-label="Play this day's story">${I.play}</button>` : ''}</div></div>
-    <div class="c-bot"><small>${esc(meta)}</small><h1>${esc(S[d.date] ? S[d.date].title : d.title)}</h1><p>${esc(d.title)}</p></div>
+    <div class="c-bot"><small>${esc(meta)}</small><h1>${esc(storyTitle(d))}</h1><p>${esc(d.title)}</p></div>
   </header>`;
 }
 
@@ -1284,7 +1304,7 @@ V.now = () => {
   return `<div class="page fadein p-day">${cover(d, left + ' · ' + fmt(w.t))}<div class="sheet">
     ${dayBody(d, w.phase === 'during', urgent.length ? `<section><div class="sec-h"><h2>Needs attention</h2><span>${urgent.length} open</span></div>${todos(urgent)}</section>` : '')}
     ${tmr && w.phase !== 'before' ? `<section><div class="sec-h"><h2>Tomorrow</h2><span>${fmt(tmr.date)}</span></div>
-      <a class="daycard" href="#/day/${tmr.date}" style="${focus(tsc)}">${tsc ? `<img loading="lazy" src="${art(tsc.art)}" alt="">` : ''}<div class="d-top"><span>Day ${tmr.n}</span><span>${esc(tmr.drive_direct ? lasts(tmr.drive_direct.minutes) + ' driving' : tmr.drive_km ? km(tmr.drive_km) + ' by car' : km(tmr.walk_km) + ' on foot')}</span></div><div class="d-bot"><h3>${esc(S[tmr.date].title)}</h3><p>${esc(tmr.title)}</p></div></a></section>` : ''}
+      <a class="daycard" href="#/day/${tmr.date}" style="${focus(tsc)}">${tsc ? `<img loading="lazy" src="${art(tsc.art)}" alt="">` : ''}<div class="d-top"><span>Day ${tmr.n}</span><span>${esc(tmr.drive_direct ? lasts(tmr.drive_direct.minutes) + ' driving' : tmr.drive_km ? km(tmr.drive_km) + ' by car' : km(tmr.walk_km) + ' on foot')}</span></div><div class="d-bot"><h3>${esc(storyTitle(tmr))}</h3><p>${esc(tmr.title)}</p></div></a></section>` : ''}
   </div></div>`;
 };
 V.journey = () => {
@@ -1313,7 +1333,7 @@ V.day = date => {
   document.body.dataset.act = d.act;
   return `<div class="page fadein p-day">${cover(d, `Day ${d.n} of ${T.days.length} · ${fmt(d.date)}`, true)}<div class="sheet">
     ${dayBody(d, w.phase === 'during' && d.date === w.t)}
-    <div class="pn">${p ? `<a href="#/day/${p.date}"><small>${fmt(p.date)}</small><b>${esc(S[p.date].title)}</b></a>` : '<span></span>'}${n ? `<a href="#/day/${n.date}"><small>${fmt(n.date)}</small><b>${esc(S[n.date].title)}</b></a>` : '<span></span>'}</div>
+    <div class="pn">${p ? `<a href="#/day/${p.date}"><small>${fmt(p.date)}</small><b>${esc(storyTitle(p))}</b></a>` : '<span></span>'}${n ? `<a href="#/day/${n.date}"><small>${fmt(n.date)}</small><b>${esc(storyTitle(n))}</b></a>` : '<span></span>'}</div>
   </div></div>`;
 };
 V.places = (arg, day) => {
@@ -1377,6 +1397,13 @@ V.wallet = () => {
   const w = where();
   const up = T.flights.filter(f => (f.to.date || f.date) >= w.t), past = T.flights.filter(f => (f.to.date || f.date) < w.t);
   const c = T.car;
+  /* Once the car is out, the desk that matters is the one it goes back to. */
+  const out = c.status === 'confirmed' && w.t > c.pickup.date, leg = out ? c.return : c.pickup;
+  /* A receipt is named after the booking it proves, not after its file. */
+  const docName = x => { const s = T.stays.find(s => s.document === x.file), f = T.flights.find(f => f.document === x.file);
+    return x.title || (s ? s.short.split(' · ')[0] + ' · ' + fmt(s.arrival, false) : f ? f.airline + ' ' + f.number + ' · ' + fmt(f.date, false) : title(x.file).replace(/\besim nomad\b/i, 'eSIM Nomad').replace(/\busa\b/i, 'USA').replace(/\b(\d+)gb\b/i, '$1 GB')); };
+  /* Beds still ahead come first; a hotel already left folds away at the end. */
+  const ahead = T.stays.filter(s => s.departure >= w.t), gone = T.stays.filter(s => s.departure < w.t);
   const title = p => p.replace(/^documents\//, '').replace(/\.pdf$/, '').replace(/^(stay-\d-|flight-)/, '').replace(/-/g, ' ').replace(/\b(dec\d+|jan\d+)\b/, m => m.slice(0,3).replace(/^./, x => x.toUpperCase()) + ' ' + m.slice(3)).replace(/^./, x => x.toUpperCase());
   return `<div class="page fadein p-wallet"><div class="sheet plain">
     <div class="pagehead"><h1>Tickets and keys</h1><p>Tap any code to copy it.</p></div>
@@ -1384,19 +1411,20 @@ V.wallet = () => {
     ${nextUp(w)}
     <section id="flights"><div class="sec-h"><h2>Flights</h2><span>${up.length} ahead</span></div>${up.map(f => passCard(f)).join('')}
       ${past.length ? `<p class="fine">Already flown: ${past.map(f => f.number).join(', ')}.</p>` : ''}</section>
-    <section id="stays"><div class="sec-h"><h2>Stays</h2><span>${T.stays.reduce((a, s) => a + s.nights, 0)} nights</span></div>${T.stays.map(s => stayCard(s)).join('')}</section>
+    <section id="stays"><div class="sec-h"><h2>Stays</h2><span>${T.stays.reduce((a, s) => a + s.nights, 0)} nights</span></div>${ahead.map(s => stayCard(s)).join('')}
+      ${gone.length ? `<details class="past"><summary>Already stayed · ${gone.map(s => esc(s.short.split(' · ')[0])).join(', ')}</summary>${gone.map(s => stayCard(s)).join('')}</details>` : ''}</section>
     ${T.insurance ? `<section id="insurance"><div class="sec-h"><h2>Insurance</h2><span>If something goes wrong</span></div>${T.insurance.map(insCard).join('')}</section>` : ''}
     ${c.status === 'confirmed' ? `<section id="car"><div class="sec-h"><h2>Car</h2><span class="chip paid">Confirmed · paid</span></div>
       <div class="card"><h3>${esc(c.supplier)} · ${esc(c.car)}</h3><p class="where">${fmt(c.pickup.date)} ${c.pickup.time} to ${fmt(c.return.date)} ${c.return.time} · ${c.days} days, one way</p>
         ${codeBtn(c.via + ' voucher', c.confirmation)}${c.supplier_confirmation ? codeBtn(c.supplier + ' confirmation', c.supplier_confirmation) : ''}
-        <dl class="kv"><dt>Pick up</dt><dd>${esc(c.pickup.address)} · ${esc(c.pickup.hours)}</dd><dt>Return</dt><dd>${esc(c.return.address)} · ${esc(c.return.hours)}</dd>
+        <dl class="kv">${out ? `<dt>Return by</dt><dd>${fmt(c.return.date)} · ${c.return.time}</dd><dt>Return at</dt><dd>${esc(c.return.address)} · ${esc(c.return.hours)}</dd>` : `<dt>Pick up</dt><dd>${esc(c.pickup.address)} · ${esc(c.pickup.hours)}</dd><dt>Return</dt><dd>${esc(c.return.address)} · ${esc(c.return.hours)}</dd>`}
           <dt>Class</dt><dd>${esc(c.class)}</dd><dt>Main driver</dt><dd>${esc(c.driver)}</dd><dt>Paid</dt><dd>${money(c.paid_usd)} · ₪${esc(c.paid_ils)}</dd></dl>
+        <div class="acts"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(leg.address)}" target="_blank" rel="noopener">${I.pin}To the ${out ? 'return' : 'pickup'}</a>${leg.phone ? `<a class="btn ghost" href="tel:${leg.phone.replace(/\s/g, '')}">${I.phone}Call ${esc(c.supplier)}</a>` : ''}<a class="btn ghost" href="tel:${c.phone.replace(/\s/g, '')}">${I.phone}Call ${esc(c.via)}</a>${c.document ? `<a class="btn ghost" ${docA(c.document)}>${I.doc}Voucher</a>` : ''}</div>
         <p class="note"><b>Included.</b> ${c.includes.map(esc).join(' · ')}.</p>
         <p class="note"><b>Not promised.</b> ${esc(c.not_promised)}</p>
         <p class="note"><b>At the desk.</b> ${c.at_desk.map(esc).join(' ')}</p>
         <p class="note"><b>Bring.</b> ${esc(c.bring)}</p>
-        <p class="fine">${esc(c.hold)} Cancelling: ${esc(c.cancel)}</p>
-        <div class="acts"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.pickup.address)}" target="_blank" rel="noopener">${I.pin}To the pickup</a>${c.pickup.phone ? `<a class="btn ghost" href="tel:${c.pickup.phone.replace(/\s/g, '')}">${I.phone}Call ${esc(c.supplier)}</a>` : ''}<a class="btn ghost" href="tel:${c.phone.replace(/\s/g, '')}">${I.phone}Call ${esc(c.via)}</a>${c.document ? `<a class="btn ghost" ${docA(c.document)}>${I.doc}Voucher</a>` : ''}</div></div></section>` : `<section id="car"><div class="sec-h"><h2>Car</h2><span class="chip open">Not booked</span></div>
+        <p class="fine">${esc(c.hold)} Cancelling: ${esc(c.cancel)}</p></div></section>` : `<section id="car"><div class="sec-h"><h2>Car</h2><span class="chip open">Not booked</span></div>
       <div class="card"><h3>Las Vegas to Los Angeles</h3><p class="where">${fmt(c.pickup.date)} ${c.pickup.time} to ${fmt(c.return.date)} ${c.return.time} · ${c.days} days, one way</p>
         <p class="note">${esc(c.need)}</p>
         <dl class="kv">${c.quotes.map(q => `<dt>${esc(q.supplier)} · ${esc(q.car)}</dt><dd>${money(q.price_usd)}</dd>`).join('')}</dl>
@@ -1409,7 +1437,7 @@ V.wallet = () => {
         <div class="acts"><a class="btn ghost" ${docA(x.file)}>${I.doc}Open the scan</a></div></div>`).join('')}
       <p class="fine">Sealed in this phone edition only. Carry the real cards: a desk or an officer will not accept a picture.</p></section>` : ''}
     <section id="docs"><div class="sec-h"><h2>Receipts</h2><span>${T.documents.length} files</span></div>
-      <div class="doclist">${T.documents.map(x => `<a ${docA(x.file)}>${I.doc}<span><b>${esc(x.title || title(x.file))}</b><small>PDF · ${Math.round(x.bytes/1024)} KB</small></span>${I.arrow.replace('<svg', '<svg style="width:16px;height:16px;color:var(--mute)"')}</a>`).join('')}</div>
+      <div class="doclist">${T.documents.map(x => `<a ${docA(x.file)}>${I.doc}<span><b>${esc(docName(x))}</b><small>PDF · ${Math.round(x.bytes/1024)} KB</small></span>${I.arrow.replace('<svg', '<svg style="width:16px;height:16px;color:var(--mute)"')}</a>`).join('')}</div>
       <p class="fine">Passports and the ESTA approval stay on Omri's computer, outside this guide.</p></section>
     <section id="people"><div class="sec-h"><h2>Contacts</h2></div><dl class="kv" style="margin-top:0">
       ${T.stays.filter(s => s.phone).map(s => `<dt>${esc(s.short.split(' · ')[0])}</dt><dd><a href="tel:${s.phone.replace(/\s/g, '')}">${esc(s.phone)}</a></dd>`).join('')}
@@ -1523,7 +1551,7 @@ function route() {
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (name === 'day' ? 'journey' : (V[name] ? name : 'now'))));
   const target = name === 'wallet' && arg ? document.getElementById(arg) : null;
   const w = where();
-  if (target) target.scrollIntoView({block: 'start'});
+  if (target) { const fold = target.closest('details'); if (fold) fold.open = true; target.scrollIntoView({block: 'start'}); }
   else if (name === 'journey' && !arg) { const c = document.getElementById('card-' + (cameFrom || (w.phase === 'during' ? w.t : ''))); c ? c.scrollIntoView({block: 'center'}) : scrollTo(0, 0); }
   else scrollTo(0, 0);
   shown = { name, day: name === 'day' ? arg : '', live: w.phase + w.t };
@@ -1629,9 +1657,12 @@ window.setPlaces = data => {
 (async () => {
   const lock = document.getElementById('lock');
   const ask = () => { lock.hidden = false; };
+  /* The link is fine but the guide did not arrive: no signal, or the host did not answer. Say that, and keep the key. */
+  const retry = () => { lock.firstElementChild.innerHTML = '<span class="lab">Field Guide</span><h1 style="margin-top:10px">Could not load the guide</h1><p>No signal, or the page did not answer. Your link is still saved on this phone.</p><p><button class="btn" style="width:100%" onclick="location.reload()">Try again</button></p><p data-paste>If the link was changed, paste the new one here.</p>'; lock.hidden = false; };
   const m = /^#k=([A-Za-z0-9_-]{40,})/.exec(location.hash);
-  let k = m ? m[1] : null;
-  try { if (k) localStorage.setItem('hq-k', k); else k = localStorage.getItem('hq-k'); } catch {}
+  let saved = null;
+  try { saved = localStorage.getItem('hq-k'); } catch {}
+  const k = m ? m[1] : saved;
   if (!k) return ask();
   let key;
   try {
@@ -1639,8 +1670,11 @@ window.setPlaces = data => {
     key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   } catch { return ask(); }
   const unseal = async url => { const b = new Uint8Array(await (await fetch(url)).arrayBuffer()); return crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.slice(12)); };
-  let p;
-  try { p = JSON.parse(new TextDecoder().decode(await unseal('trip.bin'))); } catch { try { localStorage.removeItem('hq-k'); } catch {} return ask(); }
+  /* A key is saved only after it opened the guide, and a failed load never removes it: on the road a lost key means no bookings. */
+  let sealed, p;
+  try { const r = await fetch('trip.bin'); if (!r.ok) throw 0; sealed = new Uint8Array(await r.arrayBuffer()); } catch { if (!saved) try { localStorage.setItem('hq-k', k); } catch {} return retry(); }
+  try { p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: sealed.slice(0, 12)}, key, sealed.slice(12)))); } catch { return k === saved ? retry() : ask(); }
+  try { localStorage.setItem('hq-k', k); } catch {}
   window.KEYPREFIX = 'k=' + k;
   window.unseal = unseal;
   window.unsealBytes = b => crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.subarray(12));
@@ -1678,16 +1712,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '6b763d8f2abf' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== 'e1d438200431' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '6b763d8f2abf') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'e1d438200431') {
         const all = Object.values(p.art).concat(Object.values(p.docs), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '6b763d8f2abf'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', 'e1d438200431'); toast('Saved for offline use'); }
       }
     } catch {}
   }

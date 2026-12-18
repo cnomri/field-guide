@@ -1,5 +1,5 @@
 /* Offline keeper for the phone edition. Everything it stores is either a painting or already encrypted. */
-const VERSION = '6b763d8f2abf';
+const VERSION = 'e1d438200431';
 const CACHE = 'field-guide-' + VERSION;   /* the page and the trip data: replaced on every publish */
 const KEEP = 'field-guide-files';         /* paintings, receipts, places, place photos and films: a name never changes its content, so these are kept */
 const CORE = ['./', 'trip.bin', 'icon-180.png'];
@@ -22,7 +22,8 @@ const fresh = async (req, ms) => {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
     const res = await fetch(req, {signal: ctl.signal, cache: 'no-cache'}); clearTimeout(t);
-    if (res.ok) cache.put(req, res.clone());
+    if (!res.ok) throw 0;   /* an error page from the host must never stand in for the saved guide */
+    cache.put(req, res.clone());
     return res;
   } catch { return (await cache.match(req, {ignoreSearch: true})) || Response.error(); }
 };
