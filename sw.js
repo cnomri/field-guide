@@ -1,5 +1,5 @@
 /* Offline keeper for the phone edition. Everything it stores is either a painting or already encrypted. */
-const VERSION = 'd5d62ab1efbf';
+const VERSION = 'c7d1c7e0f822';
 const CACHE = 'field-guide-' + VERSION;   /* the page and the trip data: replaced on every publish */
 const KEEP = 'field-guide-files';         /* paintings, receipts, places, place photos and films: a name never changes its content, so these are kept */
 const CORE = ['./', 'trip.bin', 'icon-180.png'];
