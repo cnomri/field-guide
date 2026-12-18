@@ -1497,7 +1497,7 @@ function listenInner(d, h) {
     ? deck('The day read aloud', h.voice.ch.map(c => `<button data-ls-at="${c[0]}"><small>${esc(c[1])}</small><span>${esc(c[2])}</span></button>`).join(''), 'parts', `All ${h.voice.ch.length} parts`)
     : row('voice', I.play, 'The day read aloud', `${mins(h.voice.s)} · ${h.voice.ch.length} parts`, [h.voice]);
   if (h.songs.length) o += cur && cur.kind === 'song'
-    ? deck('Songs for the day' + (h.album ? ' · ' + esc(h.album) : ''), h.songs.map(s => `<button data-ls-song="${esc(s.n)}"><small>${esc(s.time)}</small><span>${esc(s.title)}${s.style ? `<em>${esc(s.style)}</em>` : ''}</span><small>${clock(s.s)}</small></button>`).join('') + (h.about ? `<p class="ls-about">${esc(h.about)}</p>` : ''), 'songs', `All ${h.songs.length} songs`)
+    ? deck('Songs for the day' + (h.album ? ' · ' + esc(h.album) : ''), h.songs.map(s => `<button data-ls-song="${esc(s.n)}"><small>${esc(s.time)}</small><span>${esc(s.title)}${s.part || s.style ? `<em>${esc(s.part || s.style)}</em>` : ''}</span><small>${clock(s.s)}</small></button>`).join('') + (h.about ? `<p class="ls-about">${esc(h.about)}</p>` : ''), 'songs', `All ${h.songs.length} songs`)
     : row('songs', NOTE, 'Songs for the day', `${h.album ? esc(h.album) + '<br>' : ''}${h.about && h.other ? esc(h.about) + '<br>' : ''}${h.songs.length} song${h.songs.length > 1 ? 's' : ''} · ${mins(h.songs.reduce((n, s) => n + s.s, 0))}`, h.songs);
   if (window.unseal && window.caches) o += `<button class="ls-keep" data-ls="keep" data-ls-note="${esc(all.map(x => x.f + ':' + x.b).join(','))}">Keep this day's sound on this phone</button>`;
   return o;
@@ -1603,7 +1603,7 @@ function listenPaint() {
   const part = tr.kind === 'voice' ? tr.ch[i] : null;
   const title = LS.state === 'getting' ? 'Getting the sound' + (LS.pct ? ' · ' + Math.round(LS.pct * 100) + '%' : '')
     : LS.state === 'failed' ? (navigator.onLine === false ? 'Not on this phone yet. It needs a connection the first time.' : 'The sound did not arrive. Check the connection.')
-    : part ? (part[1] ? part[1] + ' · ' : '') + part[2] : tr.title;
+    : part ? (part[1] ? part[1] + ' · ' : '') + part[2] : tr.part ? tr.title + ' · ' + tr.part : tr.title;
   const lab = LS.state === 'failed' ? 'Try again' : LS.state === 'getting' ? 'Wait' : playing ? 'Pause' : 'Play';
   document.querySelectorAll('[data-ls-title]').forEach(el => { if (el.textContent !== title) el.textContent = title; });
   document.querySelectorAll('[data-ls=toggle]').forEach(b => { if (b.dataset.lab !== lab) { b.dataset.lab = lab; b.innerHTML = (playing ? I.pause : I.play) + '<span>' + lab + '</span>'; } });
@@ -2199,16 +2199,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '7e6eb1564cff' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== '205f35636164' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '7e6eb1564cff') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== '205f35636164') {
         const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '7e6eb1564cff'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', '205f35636164'); toast('Saved for offline use'); }
       }
     } catch {}
   }
