@@ -236,6 +236,18 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .tl div{min-width:0}
 .tl b{font-weight:600;display:block;line-height:1.3}
 .tl p{font-size:14.5px;color:var(--ink-2);margin-top:3px;text-wrap:pretty}
+/* a step's picture: calm 16:9 frame below its essence, tappable for full-screen */
+.step-pic{display:block;position:relative;width:100%;max-width:420px;aspect-ratio:16/9;padding:0;border-radius:14px;overflow:hidden;
+  background:var(--shade);border:1px solid var(--line);transition:transform .14s var(--ease)}
+.step-pic:active{transform:scale(.985)}
+.step-pic:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+.step-pic img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .32s var(--ease)}
+.step-pic img.in{opacity:1}
+.tl .step-pic{grid-column:2/-1;margin-top:10px}
+.live .step-pic{margin-top:12px;background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:color-mix(in srgb,var(--accent) 22%,transparent)}
+.l-next .step-pic{margin-top:10px;max-width:340px}
+@media (prefers-color-scheme:dark){.step-pic img{filter:brightness(.94)}}
+@media (hover:hover) and (pointer:fine){.step-pic:hover img{filter:brightness(1.03)}}
 /* a step's labelled lines: one quiet row says how many there are and opens them. Plain ink, no act colour. */
 .parts{min-width:0}
 .tl .parts{grid-column:2/-1;margin-top:10px}
@@ -594,7 +606,7 @@ body[data-turn=back] .fadein{animation-name:turnb}
   .daycard:hover img{filter:brightness(1.05)}
 }
 @media (prefers-reduced-motion:reduce){
-  .parts summary,.parts summary i{transition:none}
+  .parts summary,.parts summary i,.step-pic,.step-pic img{transition:none}
   .cover img,#story .plate.on img,.map .ring,.pulse{animation:none}
   .fadein,#story .s-bot>*{animation:none}
 }
@@ -907,6 +919,22 @@ function stopParts(d, s, where) {
   return `<details class="parts" data-parts="${key}"${OPEN[key] ? ' open' : ''}><summary><b>${ps.length} detail${ps.length === 1 ? '' : 's'}</b><span>${ps.map(name).join(' · ')}</span><i aria-hidden="true">${I.down}</i></summary>
     <dl>${ps.map(p => `<div><dt>${name(p)}</dt><dd>${rich(p.text)}</dd></div>`).join('')}</dl><button class="p-shut" data-parts-shut>Close details</button></details>`;
 }
+/* A step may carry one picture: "photo:<file>" (a sealed place photo) or "art:<stem>" (a painting in guide/art/).
+   Tapping opens it full-screen. Days without pictures emit nothing, so their layout is unchanged. */
+function parsePic(pic) {
+  if (typeof pic !== 'string') return null;
+  const i = pic.indexOf(':'); if (i < 1) return null;
+  const kind = pic.slice(0, i), name = pic.slice(i + 1);
+  return (kind === 'photo' || kind === 'art') && name ? [kind, name] : null;
+}
+function stopPic(d, s) {
+  const p = parsePic(s.pic); if (!p) return '';
+  const [kind, name] = p, title = s.what.replace(/\s*\([^)]*\)/g, '').trim();
+  const attrs = kind === 'art'
+    ? `data-ph="art" data-name="${esc(name)}"`
+    : `data-ph="step" data-name="${esc(name)}" data-pk="${esc(d.date)}"`;
+  return `<button type="button" class="step-pic" data-step-pic="${esc(s.pic)}" data-step-title="${esc(title)}" data-step-date="${esc(d.date)}" aria-label="View picture: ${esc(title)}"><img ${attrs} decoding="async" alt=""></button>`;
+}
 const allOpen = d => d.stops.every(s => !partsOf(s).length || OPEN[partKey(d, s, 'tl')]);
 const mapsQ = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 function goTo(st) {
@@ -939,7 +967,7 @@ function timeline(d, live) {
   return `<ol class="tl" data-live="tl">${d.stops.map((s, i) => {
     const x = ts[i]; let cls = '';
     if (live && x) cls = now >= x.end && !x.open ? 'past' : now >= x.a ? 'now' : '';
-    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}${stopParts(d, s, 'tl')}</li>`;
+    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}${stopPic(d, s)}${stopParts(d, s, 'tl')}</li>`;
   }).join('')}</ol>`;
 }
 /* In your hand: the papers this hour calls for, first on the page. A flight that leaves today or within 14 hours, then the bed you check into today. */
@@ -985,8 +1013,8 @@ function liveCard(d) {
   if (!cur && !nxt && !sky && !tom && !rb) return '<div data-live="card"></div>';
   const goNow = cur ? stopGo(d, cur, 1) : '', goNext = nxt ? stopGo(d, nxt, goNow ? 2 : 1) : '';
   return `<div class="live" data-live="card">
-    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${goNow}${stopParts(d, cur, 'card')}</div></div>` : ''}
-    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${goNext}${stopParts(d, nxt, 'card')}</div></div>` : ''}
+    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${stopPic(d, cur)}${goNow}${stopParts(d, cur, 'card')}</div></div>` : ''}
+    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${stopPic(d, nxt)}${goNext}${stopParts(d, nxt, 'card')}</div></div>` : ''}
     ${tom}
     ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Israel ${home}</span>` : ''}</div>` : ''}
     ${rb}
@@ -1154,25 +1182,47 @@ function locate(asked) {
 /* Place photos. PL.photos[id] lists [name, width, height]; the first one is the picture the list shows.
    From the repo they are plain files. On the phone they are sealed: previews arrive as one pack per region, full photos one by one when asked for. */
 const phOf = p => (PL && PL.photos && PL.photos[p.id]) || [];
-const fullURL = {}, packURL = {};
-function photoURL(kind, name, pk) {
-  if (kind === 'cover' && !filmOf(name)) return Promise.reject();
-  if (!window.unseal) return Promise.resolve(kind === 'cover' ? '../.films/' + name + '.webp' : '../.photos/' + kind + '/' + name + '.webp');
+const fullURL = {}, packURL = {}, SEEN_PIC = new Set();
+function unpackPack(file) {
   const webp = b => URL.createObjectURL(new Blob([b], {type: 'image/webp'}));
-  if (kind === 'cover') return fullURL['cover:' + name] || (fullURL['cover:' + name] = window.unseal(filmOf(name).c).then(webp).catch(e => { delete fullURL['cover:' + name]; throw e; }));
-  if (kind === 'full') return fullURL[name] || (fullURL[name] = window.unseal('f/' + name + '.bin').then(webp).catch(e => { delete fullURL[name]; throw e; }));
-  const [region, part] = String(pk).split(':'), file = PL.packs && PL.packs[region] && PL.packs[region][part];
-  if (!file) return Promise.reject();
-  return (packURL[file] || (packURL[file] = window.unseal(file).then(buf => {
+  return packURL[file] || (packURL[file] = window.unseal(file).then(buf => {
     const n = new DataView(buf).getUint32(0), at = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), out = {};
     for (const k in at) out[k] = webp(buf.slice(4 + n + at[k][0], 4 + n + at[k][0] + at[k][1]));
     return out;
-  }).catch(e => { delete packURL[file]; throw e; }))).then(m => m[name]);
+  }).catch(e => { delete packURL[file]; throw e; }));
+}
+function photoURL(kind, name, pk) {
+  if (kind === 'art') return Promise.resolve(art(name));
+  if (kind === 'cover' && !filmOf(name)) return Promise.reject();
+  if (!window.unseal) return Promise.resolve(kind === 'cover' ? '../.films/' + name + '.webp' : kind === 'step' ? '../.photos/full/' + name + '.webp' : '../.photos/' + kind + '/' + name + '.webp');
+  const webp = b => URL.createObjectURL(new Blob([b], {type: 'image/webp'}));
+  if (kind === 'cover') return fullURL['cover:' + name] || (fullURL['cover:' + name] = window.unseal(filmOf(name).c).then(webp).catch(e => { delete fullURL['cover:' + name]; throw e; }));
+  if (kind === 'step') {
+    const sp = window.STEP_PICS, file = sp && sp.packs && sp.packs[pk], id = sp && sp.map && sp.map[name];
+    if (!file || !id) return Promise.reject();
+    return unpackPack(file).then(m => m[id]);
+  }
+  if (kind === 'full') return fullURL[name] || (fullURL[name] = window.unseal('f/' + name + '.bin').then(webp).catch(e => { delete fullURL[name]; throw e; }));
+  const [region, part] = String(pk).split(':'), file = PL && PL.packs && PL.packs[region] && PL.packs[region][part];
+  if (!file) return Promise.reject();
+  return unpackPack(file).then(m => m[name]);
 }
 /* A picture that cannot load leaves no hole: the row goes back to plain text. */
 function fill(img) {
   const bad = () => { const box = img.closest('.pth'), li = box && box.closest('li'); if (img.dataset.ph === 'cover') img.remove(); else if (li) { li.classList.remove('hero', 'pic'); box.remove(); } else (img.closest('button,figure') || img).remove(); };
-  photoURL(img.dataset.ph, img.dataset.name, img.dataset.pk).then(u => { if (!u) return bad(); img.onload = () => img.classList.add('in'); img.onerror = bad; img.src = u; }, bad);
+  const key = img.dataset.ph + ':' + img.dataset.name;
+  const show = u => {
+    if (!u) return bad();
+    const done = () => { SEEN_PIC.add(key); img.classList.add('in'); };
+    if (SEEN_PIC.has(key)) img.classList.add('in');
+    img.onload = done; img.onerror = bad; img.src = u;
+    if (img.complete && img.naturalWidth > 0) done();
+  };
+  photoURL(img.dataset.ph, img.dataset.name, img.dataset.pk).then(show, () => {
+    if (img.dataset.ph === 'full' && img.dataset.stepFallback && img.dataset.pk) {
+      photoURL('step', img.dataset.stepFallback, img.dataset.pk).then(show, bad);
+    } else bad();
+  });
 }
 const sight = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { sight.unobserve(e.target); fill(e.target); } }), {rootMargin: '700px 200px'}) : null;
 function photos() { document.querySelectorAll('img[data-ph]:not([data-on])').forEach(i => { i.dataset.on = 1; sight && !i.closest('#viewer') ? sight.observe(i) : fill(i); }); }
@@ -1185,6 +1235,22 @@ function openViewer(id, at) {
   v.hidden = false; document.documentElement.style.overflow = 'hidden';
   const tr = $('.vw-track', v), n = $('.vw-n', v), say = () => { n.textContent = ph.length > 1 ? (Math.round(tr.scrollLeft / tr.clientWidth) + 1) + ' / ' + ph.length : ''; };
   tr.scrollLeft = at * tr.clientWidth; say(); tr.addEventListener('scroll', say, {passive: true});
+  photos();
+}
+function openStepPic(pic, title, date) {
+  const p = parsePic(pic), v = $('#viewer'); if (!p || !v) return;
+  const [kind, name] = p;
+  let imgTag;
+  if (kind === 'art') {
+    imgTag = `<img data-ph="art" data-name="${esc(name)}" alt="${esc(title)}">`;
+  } else {
+    const id = window.unseal ? (window.STEP_PICS && window.STEP_PICS.map && window.STEP_PICS.map[name]) : name;
+    if (!id) return;
+    imgTag = `<img data-ph="full" data-name="${esc(id)}" data-step-fallback="${esc(name)}" data-pk="${esc(date || '')}" alt="${esc(title)}">`;
+  }
+  v.innerHTML = `<div class="vw-track"><figure>${imgTag}</figure></div>
+    <span class="vw-t">${esc(title)}</span><button class="vw-x" data-vw="close" aria-label="Close the picture">${I.close}</button><span class="vw-n"></span>`;
+  v.hidden = false; document.documentElement.style.overflow = 'hidden';
   photos();
 }
 function closeViewer() { const v = $('#viewer'); if (!v || v.hidden) return; v.hidden = true; v.innerHTML = ''; document.documentElement.style.overflow = ''; }
@@ -1719,6 +1785,7 @@ document.addEventListener('click', e => {
     return;
   }
   const pho = e.target.closest('[data-photo]'); if (pho) { e.preventDefault(); return openViewer(pho.dataset.photo, Number(pho.dataset.at)); }
+  const spc = e.target.closest('[data-step-pic]'); if (spc) { e.preventDefault(); return openStepPic(spc.dataset.stepPic, spc.dataset.stepTitle, spc.dataset.stepDate); }
   const dl = e.target.closest('[data-doc]'); if (dl && window.openDoc) { e.preventDefault(); return window.openDoc(dl.dataset.doc); }
   const tb = e.target.closest('#tabs a');
   if (tb) { if (tb.dataset.tab === shown.name) { e.preventDefault(); scrollTo({top: 0, behavior: 'smooth'}); return; } hop = 'tab'; setTimeout(() => { hop = ''; }, 600); }   /* the tab you are on takes you to its top */
@@ -1805,6 +1872,7 @@ window.setPlaces = data => {
   window.unseal = unseal;
   window.unsealBytes = b => crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.subarray(12));
   window.FILMS = p.films || null;
+  window.STEP_PICS = p.step_pics || null;
   window.SEALED_DOCS = p.docs;
   window.PAPERS = p.papers || null;
   window.openDoc = async path => {
@@ -1823,10 +1891,16 @@ window.setPlaces = data => {
   window.getPlaces = () => { window.placesState('wait'); return unseal(p.places_file).then(b => { const d = JSON.parse(new TextDecoder().decode(b)); window.setPlaces(d); return d; }).catch(() => { window.placesState('off'); return null; }); };
   const places = p.places_file ? window.getPlaces() : Promise.resolve(null);
   const packsOf = d => d && d.packs ? Object.values(d.packs).flat().filter(Boolean) : [];
+  /* Step photo packs: today and upcoming days first so slow hotel Wi-Fi saves the days ahead first. */
+  const stepPacks = () => {
+    const m = p.step_pics && p.step_pics.packs; if (!m) return [];
+    const now = new Date(), t = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    return Object.keys(m).sort((a, b) => (a < t) - (b < t) || (a < b ? -1 : 1)).map(k => m[k]);
+  };
   /* Photo previews come in packs. Drop the packs an older version left on the phone. */
   places.then(async d => {
     if (!d || !d.packs || !window.caches) return;
-    const keep = new Set(packsOf(d)), c = await caches.open('field-guide-files');
+    const keep = new Set(packsOf(d).concat(stepPacks())), c = await caches.open('field-guide-files');
     for (const req of await c.keys()) { const m = /\/(t\/[^/]+)$/.exec(new URL(req.url).pathname); if (m && !keep.has(m[1])) await c.delete(req); }
   }).catch(() => {});
   /* A film that was made again gets a new name. Drop the old copy from the phone. */
@@ -1840,16 +1914,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '7534da811d29' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== '46387516aea7' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '7534da811d29') {
-        const all = Object.values(p.art).concat(Object.values(p.docs), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== '46387516aea7') {
+        const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '7534da811d29'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', '46387516aea7'); toast('Saved for offline use'); }
       }
     } catch {}
   }
