@@ -80,6 +80,18 @@ section{margin-top:38px}
 .c-bot p{margin-top:8px;font-size:15.5px;opacity:.93;text-wrap:pretty}
 
 /* the day in one line, then in a paragraph */
+/* A day with two routes: the switch at the top of its page. Plain ink, no act colour. */
+.routes{display:grid;gap:8px;margin:0 0 20px}
+.routes>small{font-size:13.5px;font-weight:600;color:var(--mute);margin:0 2px}
+.routes button{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px 10px 14px;border-radius:var(--r-s);text-align:left;border:1.5px solid var(--line);color:var(--ink-2);transition:transform .12s var(--ease),background .15s,border-color .15s}
+.routes button b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.routes button small{display:block;font-size:13px;line-height:1.3;color:var(--mute);margin-top:2px}
+.routes button i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center}
+.routes button i svg{width:14px;height:14px}
+.routes button.on{background:var(--card);border-color:var(--ink);color:var(--ink)}
+.routes button.on i{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.routes button:active{transform:scale(.98)}
+.routes button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .facts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--ink-2)}
 .facts b{font-weight:600;color:var(--ink)}
 .lead{font-size:18px;line-height:1.5;margin-top:16px;text-wrap:pretty}
@@ -724,6 +736,32 @@ const I = {
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>'
 };
 
+/* ---------- a day with two routes ----------
+   The record may give a day a second route: its name and only what differs. The phone remembers which one is picked, per day.
+   The picked route is laid over the day once, here, so every other part of the guide reads one plain day. */
+let BASE = [], PICK = null;
+function layRoutes() {
+  PICK = PICK || store.get('hq-route', {});
+  T.days = BASE.map(d => d.second_route && PICK[d.date] === 2 ? Object.assign({}, d, d.second_route, { route_on: 2 }) : d);
+}
+function pickRoute(date, n) {
+  if ((PICK[date] === 2 ? 2 : 1) === n) return;
+  if (n === 2) PICK[date] = 2; else delete PICK[date];
+  store.set('hq-route', PICK); layRoutes();
+  const y = scrollY; route(); scrollTo(0, y);
+  const b = $(`[data-route="${date}"][data-n="${n}"]`); if (b) b.focus({preventScroll: true});
+}
+/* The switch at the top of such a day. Each side names its route in words, with when it starts and how far it goes. */
+function routeSwitch(d) {
+  const alt = d.second_route; if (!alt) return '';
+  const base = BASE.find(x => x.date === d.date), on = d.route_on === 2 ? 2 : 1;
+  const side = (n, name, x) => {
+    const t = (/^\d\d:\d\d/.exec(x.stops[0] ? x.stops[0].time : '') || [''])[0], far = x.drive_km ? km(x.drive_km) + ' by car' : x.walk_km ? km(x.walk_km) + ' on foot' : '';
+    return `<button aria-pressed="${on === n}" class="${on === n ? 'on' : ''}" data-route="${d.date}" data-n="${n}"><i aria-hidden="true">${on === n ? I.check : ''}</i><span><b>${esc(name)}</b><small>${[t && t + ' start', far].filter(Boolean).join(' · ')}</small></span></button>`;
+  };
+  return `<div class="routes" role="group" aria-label="Two routes for this day"><small>Two routes · pick one</small>${side(1, base.route_name, base)}${side(2, alt.name, Object.assign({}, base, alt))}</div>`;
+}
+
 /* ---------- where are we in the trip ---------- */
 function where() {
   const now = NOW(), L = T.days.length, last = T.days[L - 1];
@@ -928,7 +966,7 @@ function driveLine(d) {
 }
 function dayText(d) {
   const st = d.stay && stayOf(d.stay), x = d.drive_direct, r = d.day_route;
-  return [`Day ${d.n} · ${fmt(d.date)} · ${d.title}`, '', ...d.stops.map(s => `${s.time}  ${s.what.replace(/\s*\([^)]*\)/g, '')}`), '',
+  return [`Day ${d.n} · ${fmt(d.date)} · ${d.title}`, d.second_route ? `Our route: ${d.route_on === 2 ? d.second_route.name : d.route_name}` : '', '', ...d.stops.map(s => `${s.time}  ${s.what.replace(/\s*\([^)]*\)/g, '')}`), '',
     x ? `Drive: ${lasts(x.minutes)} at the wheel, ${x.km} km${x.round_trip ? ' round trip' : ''}` : d.drive_km ? `Drive: about ${km(d.drive_km)}` : '',
     r ? (r.legs.length === 1 ? `Route: ${r.url}` : r.legs.map(l => `Route (${l.label}): ${l.url}`).join('\n')) : '',
     st ? `Sleep: ${st.hotel}, ${st.address.replace(', United States', '')}` : `Sleep: ${d.sleep}`].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
@@ -950,8 +988,9 @@ function todos(list) {
 }
 /* The day in one line: time at the wheel, distance on foot, tonight's bed. */
 function facts(d) {
-  const st = d.stay && stayOf(d.stay), out = [];
-  if (d.drive_direct) out.push(`<span><b>${lasts(d.drive_direct.minutes)}</b> driving</span>`); else if (d.drive_km) out.push(`<span><b>${km(d.drive_km)}</b> by car</span>`);
+  const st = d.stay && stayOf(d.stay), out = [], alt = d.second_route;
+  /* With two routes, the hotel-to-hotel time counts as a route's own only when the second route measured its own. */
+  if (d.drive_direct && (!alt || alt.drive_direct)) out.push(`<span><b>${lasts(d.drive_direct.minutes)}</b> driving</span>`); else if (d.drive_km) out.push(`<span><b>${km(d.drive_km)}</b> by car</span>`);
   if (d.walk_km) out.push(`<span><b>${km(d.walk_km)}</b> on foot</span>`);
   out.push(st ? `<span>Tonight <b>${esc(st.short.split(' · ')[0])}</b></span>` : `<span><b>${esc(d.sleep.replace(/\s*\(.*\)/, ''))}</b></span>`);
   return `<p class="facts">${out.join('')}</p>`;
@@ -1020,15 +1059,18 @@ function tripMap(w) {
 }
 /* One driving day, zoomed in: today's road in colour, the rest of the trip faint behind it. */
 function dayMap(d) {
-  const leg = MAP && MAP.legs[d.date]; if (!leg) return '';
+  /* A second route has its own road line when one was drawn. Without one, the section keeps the measured drive and leaves the drawing out. */
+  const two = d.route_on === 2, leg = MAP && (two ? (MAP.legs2 || {})[d.date] : MAP.legs[d.date]), dx = d.drive_direct, own = dx && (!d.second_route || d.second_route.drive_direct);
+  const head = `<div class="sec-h"><h2>The road</h2>${own ? `<span>${lasts(dx.minutes)}${dx.round_trip ? ' there and back' : ''} · ${dx.km} km</span>` : ''}</div>`;
+  if (!leg) return two && dx && MAP && MAP.legs[d.date] ? `<section>${head}${driveLine(d)}</section>` : '';
   const xs = leg.line.map(p => p[0]), ys = leg.line.map(p => p[1]);
   const w = Math.min(...xs), e = Math.max(...xs), s = Math.min(...ys), n = Math.max(...ys), px = Math.max(.22, (e - w) * .16), py = Math.max(.2, (n - s) * .3);
-  const a = leg.line[0], b = lastOf(leg.line), key = l => l.from + l.to, seen = {}, top = a[1] >= b[1], x = d.drive_direct;
+  const a = leg.line[0], b = lastOf(leg.line), key = l => l.from + l.to, seen = {}, top = a[1] >= b[1];
   const svg = mapSvg({ box: [w - px, s - py, e + px, n + py], ratio: 1.5, alt: `The road from ${leg.from} to ${leg.to}`, draw: m => `
     ${Object.values(MAP.legs).filter(l => key(l) !== key(leg) && !seen[key(l)] && (seen[key(l)] = 1)).map(l => `<path class="leg dim" d="${m.path(l.line)}"/>`).join('')}
     <path class="leg on" d="${m.path(leg.line)}"/><circle class="via" ${m.at(a[0], a[1])} r="4.4"/><circle class="dot here" ${m.at(b[0], b[1])} r="6"/>
     ${m.label(leg.from, a[0], a[1], top ? 't' : 'b')}${m.label(leg.to, b[0], b[1], top ? 'b' : 't')}` });
-  return `<section><div class="sec-h"><h2>The road</h2>${x ? `<span>${lasts(x.minutes)}${x.round_trip ? ' there and back' : ''} · ${x.km} km</span>` : ''}</div><figure class="map inset">${svg}</figure>${driveLine(d)}</section>`;
+  return `<section>${head}<figure class="map inset">${svg}</figure>${driveLine(d)}</section>`;
 }
 
 /* ---------- places: researched picks near each bed ---------- */
@@ -1258,7 +1300,7 @@ function dayBody(d, live, extra = '') {
   const held = live ? handFlights(d) : [], fl = flightsOn(d.date).filter(f => !held.includes(f));
   const sc = scenesOf(d);
   return `
-    ${live ? inHand(d) + liveCard(d) : ''}
+    ${routeSwitch(d)}${live ? inHand(d) + liveCard(d) : ''}
     ${facts(d)}
     ${live ? '' : routeBtn(d, false)}
     <p class="lead">${esc(d.summary)}</p>
@@ -1601,6 +1643,7 @@ document.addEventListener('click', e => {
   const nav = e.target.closest('a[href^="#/"]'); if (nav && window.KEYPREFIX) { e.preventDefault(); location.hash = window.KEYPREFIX + nav.getAttribute('href').slice(1); return; }
   const c = e.target.closest('[data-copy]'); if (c) return copy(c.dataset.copy);
   const sd = e.target.closest('[data-send]'); if (sd) return sendDay(sd.dataset.send);
+  const rt = e.target.closest('[data-route]'); if (rt) return pickRoute(rt.dataset.route, Number(rt.dataset.n));
   const nr = e.target.closest('[data-near]'); if (nr) { if (HERE && pf.kind !== 'here') { pf.kind = 'here'; redrawPlaces(); } locate(true); return; }
   const kd = e.target.closest('[data-kind]'); if (kd) { pf.kind = kd.dataset.kind; const y = scrollY; $('#view').innerHTML = V.places(pf.region).replace('page fadein', 'page'); scrollTo(0, y); chipsInView(); return; }
   const sr = e.target.closest('[data-star]'); if (sr) { const stars = store.get('hq-stars', {}), id = sr.dataset.star; if (stars[id]) delete stars[id]; else stars[id] = 1; store.set('hq-stars', stars); sr.classList.toggle('on', !!stars[id]); sr.setAttribute('aria-pressed', !!stars[id]); return; }
@@ -1640,7 +1683,7 @@ function tabs() {
   $('#tabs').innerHTML = '<div>' + [['now', 'Today'], ['journey', 'Journey'], ['places', 'Places'], ['wallet', 'Wallet'], ['money', 'Money']].filter(x => x[0] !== 'places' || PL).map(([k, l]) => `<a href="#/${k}" data-tab="${k}">${I[k]}${l}</a>`).join('') + '</div>';
 }
 function start(trip, storyData, artMap, mapData, placesData) {
-  T = trip; S = storyData; ART = artMap || {}; MAP = mapData || null; PL = placesData && placesData.places && placesData.places.length ? placesData : null;
+  T = trip; BASE = trip.days; layRoutes(); S = storyData; ART = artMap || {}; MAP = mapData || null; PL = placesData && placesData.places && placesData.places.length ? placesData : null;
   tabs(); route();
   /* If this guide was already allowed to see the position, use it without asking again. It never asks by itself. */
   try { if (!HERE && navigator.permissions) navigator.permissions.query({name: 'geolocation'}).then(s => { if (s.state === 'granted') locate(false); }).catch(() => {}); } catch {}
@@ -1712,16 +1755,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== 'e1d438200431' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== '8fb18c5155cd' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'e1d438200431') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== '8fb18c5155cd') {
         const all = Object.values(p.art).concat(Object.values(p.docs), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', 'e1d438200431'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', '8fb18c5155cd'); toast('Saved for offline use'); }
       }
     } catch {}
   }
