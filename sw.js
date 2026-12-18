@@ -1,9 +1,9 @@
 /* Offline keeper for the phone edition. Everything it stores is either a painting or already encrypted. */
-const VERSION = '095d0bcb8489';
+const VERSION = 'ac0f848bff95';
 const CACHE = 'field-guide-' + VERSION;   /* the page and the trip data: replaced on every publish */
-const KEEP = 'field-guide-files';         /* paintings, receipts, places, place photos and films: a name never changes its content, so these are kept */
+const KEEP = 'field-guide-files';         /* paintings, receipts, places, place photos, films and sound: a name never changes its content, so these are kept */
 const CORE = ['./', 'trip.bin', 'icon-180.png'];
-const kept = path => /\/(a|d|p|f|t|v)\/[^/]+$/.test(path);
+const kept = path => /\/(a|d|p|f|t|v|s)\/[^/]+$/.test(path);
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const keep = await caches.open(KEEP);

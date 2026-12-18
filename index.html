@@ -500,6 +500,65 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
   .fm-stage{max-width:none;width:auto;height:100dvh}
 }
 @media (prefers-reduced-motion:reduce){.film-pic img{transition:none}#film{animation:none}}
+/* ---------- listen ----------
+   The day read aloud and the day's songs: two plain rows, and the one that is playing opens into a player. */
+.listen{margin:14px 0 6px;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.listen>*+*{border-top:1px solid var(--line)}
+.ls-row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:14px;width:100%;min-height:78px;padding:13px 16px;text-align:left;transition:background .12s}
+.ls-row:active{background:var(--shade)}
+.ls-row i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--card)}
+.ls-row i svg{width:23px;height:23px}
+.ls-row[data-ls=voice] i svg{margin-left:2px}
+.ls-row b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1}
+.ls-row small{display:block;margin-top:4px;font-size:13.5px;line-height:1.35;color:var(--mute)}
+.ls-row small em{font-style:normal}
+.ls-row small em.here{color:var(--ok);font-weight:600}
+.ls-deck{padding:15px 16px 14px}
+.ls-top small{display:block;font-size:13.5px;font-weight:600;color:var(--mute)}
+.ls-top b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.3em;margin-top:4px;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.15;text-wrap:balance}
+.ls-bar{position:relative;display:block;height:30px;margin-top:8px}
+.ls-bar i{position:absolute;left:0;right:0;top:12px;height:6px;border-radius:6px;overflow:hidden;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.ls-bar u{display:block;width:0;height:100%;background:var(--accent)}
+.ls-bar s{position:absolute;top:12px;width:2px;height:6px;margin-left:-1px;background:var(--card)}
+.ls-bar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ls-deck.getting .ls-bar u{opacity:.5}
+.ls-time{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ls-keys{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:12px}
+.ls-keys button,#listenbar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:0 10px;border-radius:99px;border:1px solid var(--line);font-size:14.5px;font-weight:600;line-height:1.15;white-space:nowrap;transition:transform .12s var(--ease),opacity .15s}
+.ls-keys button:active,#listenbar button:active{transform:scale(.96)}
+.ls-keys button:disabled{opacity:.38}
+.ls-keys svg,#listenbar svg{width:17px;height:17px;flex:none}
+.ls-keys .ls-main,#listenbar .ls-main{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.ls-list{margin-top:12px}
+.ls-list summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 9px 0 13px;border-radius:12px;background:var(--shade);font-size:13.5px;color:var(--mute);list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.ls-list summary::-webkit-details-marker{display:none}
+.ls-list summary b{flex:none;font-weight:600;color:var(--ink)}
+.ls-list summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-list summary i{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--ink-2);transition:transform .18s var(--ease)}
+.ls-list summary svg{width:18px;height:18px}
+.ls-list[open] summary i{transform:rotate(180deg)}
+.ls-list summary:focus-visible,.ls-keys button:focus-visible,.ls-row:focus-visible,.ls-keep:focus-visible,#listenbar button:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+.ls-list button{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:baseline;gap:10px;width:100%;min-height:46px;padding:11px 10px 11px 13px;border-radius:12px;text-align:left;font-size:15.5px;line-height:1.3;color:var(--ink-2)}
+.ls-list button:first-of-type{margin-top:6px}
+.ls-list button small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ls-list button span em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.ls-list button.on{background:var(--shade);color:var(--ink);font-weight:600}
+.ls-list button.on small:first-child{color:var(--accent)}
+.ls-list button:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.ls-list p.ls-about{margin:0;padding:8px 13px 6px;font-size:13.5px;line-height:1.4;color:var(--mute)}
+.ls-words p{margin:0;padding:12px 13px 4px;font-size:15.5px;line-height:1.55;color:var(--ink-2);white-space:pre-line}
+.ls-keep{display:block;width:100%;min-height:48px;padding:10px 16px;font-size:13.5px;font-weight:600;text-align:center;color:var(--ink)}
+.ls-keep:disabled{color:var(--ok)}
+/* When the page with the player is not on screen, a small bar above the tabs still pauses it and leads back. */
+#listenbar{position:fixed;left:10px;right:10px;bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:21;max-width:540px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.3);color:var(--ink)}
+#listenbar[hidden]{display:none}
+#listenbar button{min-height:46px;padding:0 15px}
+#listenbar .ls-where{display:block;min-width:0;padding:0 4px;border:0;border-radius:12px;text-align:left}
+#listenbar .ls-where b,#listenbar .ls-where small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#listenbar .ls-where b{font-size:14.5px;font-weight:600}
+#listenbar .ls-where small{font-size:12.5px;font-weight:400;color:var(--mute)}
+body.ls-away #toast{bottom:calc(var(--tabs-h) + env(safe-area-inset-bottom,0px) + 86px)}
+body.ls-away .page{padding-bottom:70px}
 .empty{padding:26px 0;color:var(--mute);font-size:15px}
 .doclist a{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
 .doclist{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -657,6 +716,9 @@ body[data-turn=back] .fadein{animation-name:turnb}
   #tabs a{grid-template-columns:24px 1fr;justify-items:start;align-items:center;gap:13px;padding:11px 12px;border-radius:13px;font-size:15.5px}
   #tabs a.on{background:var(--card);box-shadow:0 0 0 1px var(--line)}
   #toast{left:calc(50% + var(--rail) / 2);bottom:30px}
+  #listenbar{left:calc(var(--rail) + 24px);right:auto;bottom:24px;width:440px;margin:0}
+  body.ls-away #toast{bottom:104px}
+  body.ls-away .page{padding-bottom:0}
 
   /* Today and each day: the painting stays on the left while the page scrolls on the right */
   .p-day{display:grid;grid-template-columns:minmax(340px,42%) minmax(0,1fr);align-items:start}
@@ -1395,6 +1457,221 @@ async function keepFilms() {
   if (have === all.length) { keepSay(`All ${have} films are on this phone`); toast('All films saved for offline'); }
   else { keepSay(`${have} of ${all.length} films saved · tap to try the rest`); toast('Some films could not be saved'); }
 }
+/* ---------- listen ----------
+   A day can be heard: the day read aloud, part by part, and the day's songs. One player serves both, and it keeps playing
+   while the guide is used. From the repo the sound files are plain files in .audio/. On the phone they are sealed like the
+   films: a file arrives whole, is unlocked on the phone and then stays there, so it plays with no signal. */
+const HUSH = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';   /* a moment of silence, started inside the tap, so the phone lets the real sound begin once it has arrived */
+const LS = { a: null, cur: null, live: false, state: '', pct: 0, want: null, at: 0, url: {}, get: {}, open: {}, drag: 0, keeping: false, warm: false };
+const NOTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500" fill="currentColor"/><circle cx="16.500" cy="15.500" r="2.500" fill="currentColor"/></svg>';
+const mins = s => Math.max(1, Math.round(s / 60)) + ' min';
+const size = b => b < 95e4 ? '1 MB' : mb(b);
+/* What a day offers to the ear on the route that is picked: the read-aloud recording, the songs, the album's name. */
+function heard(d) {
+  const h = d && (window.LISTEN || {})[d.date]; if (!h) return null;
+  const r = d.route_on === 2 ? 2 : 1, v = (h.voice || [])[r - 1];
+  const voice = v ? Object.assign({ id: d.date + '|voice|' + r, date: d.date, kind: 'voice', title: 'The day read aloud' }, v) : null;
+  const songs = (h.songs || []).filter(x => !x.route || x.route === r).map(x => Object.assign({ id: d.date + '|song|' + x.n, date: d.date, kind: 'song' }, x));
+  return voice || songs.length ? { voice, songs, album: h.album || '', about: h.about || '', other: r === 2 } : null;
+}
+const heardOn = date => heard(T.days.find(x => x.date === date));
+const soundFiles = date => { const h = (window.LISTEN || {})[date] || {}; return (h.voice || []).concat(h.songs || []).filter(Boolean); };
+const partNow = () => { const t = LS.a && LS.live ? LS.a.currentTime : LS.want || 0; let i = 0; ((LS.cur || {}).ch || []).forEach((c, k) => { if (t >= c[0] - 0.3) i = k; }); return i; };
+function listenCard(d) {
+  const h = heard(d); if (!h) return '';
+  return `<div class="listen" data-listen="${d.date}">${listenInner(d, h)}</div>`;
+}
+function listenInner(d, h) {
+  const cur = LS.cur && LS.cur.date === d.date ? LS.cur : null, all = soundFiles(d.date);
+  const note = list => `<em data-ls-note="${esc(list.map(x => x.f + ':' + x.b).join(','))}"></em>`;
+  const row = (kind, icon, title, sub, list) => `<button class="ls-row" data-ls="${kind}"><i>${icon}</i><span><b>${title}</b><small>${sub}${note(list)}</small></span></button>`;
+  const deck = (label, rows, key, count) => `<div class="ls-deck" data-ls-deck="${cur.kind}">
+    <div class="ls-top"><small>${label}</small><b data-ls-title></b></div>
+    <label class="ls-bar"><i><u></u></i>${(cur.ch || []).slice(1).map(c => `<s style="left:${(c[0] / cur.s * 100).toFixed(2)}%"></s>`).join('')}<input type="range" min="0" max="${Math.round(cur.s)}" step="1" value="0" data-ls-seek aria-label="Move through the recording"></label>
+    <div class="ls-time"><span data-ls-t>0:00</span><span data-ls-d>${clock(cur.s)}</span></div>
+    <div class="ls-keys"><button data-ls="back">Back 15 s</button><button class="ls-main" data-ls="toggle"></button><button data-ls="next">${cur.kind === 'voice' ? 'Next part' : 'Next song'}</button></div>
+    <details class="ls-list" data-ls-list="${key}"${LS.open[key] ? ' open' : ''}><summary><b>${count}</b><span>tap one to hear it</span><i>${I.down}</i></summary>${rows}</details>
+    ${cur.kind === 'song' ? '<details class="ls-list ls-words" data-ls-list="words"' + (LS.open.words ? ' open' : '') + '><summary><b>The words of this song</b><span></span><i>' + I.down + '</i></summary><p data-ls-words></p></details>' : ''}</div>`;
+  let o = '';
+  if (h.voice) o += cur && cur.kind === 'voice'
+    ? deck('The day read aloud', h.voice.ch.map(c => `<button data-ls-at="${c[0]}"><small>${esc(c[1])}</small><span>${esc(c[2])}</span></button>`).join(''), 'parts', `All ${h.voice.ch.length} parts`)
+    : row('voice', I.play, 'The day read aloud', `${mins(h.voice.s)} · ${h.voice.ch.length} parts`, [h.voice]);
+  if (h.songs.length) o += cur && cur.kind === 'song'
+    ? deck('Songs for the day' + (h.album ? ' · ' + esc(h.album) : ''), h.songs.map(s => `<button data-ls-song="${esc(s.n)}"><small>${esc(s.time)}</small><span>${esc(s.title)}${s.style ? `<em>${esc(s.style)}</em>` : ''}</span><small>${clock(s.s)}</small></button>`).join('') + (h.about ? `<p class="ls-about">${esc(h.about)}</p>` : ''), 'songs', `All ${h.songs.length} songs`)
+    : row('songs', NOTE, 'Songs for the day', `${h.album ? esc(h.album) + '<br>' : ''}${h.about && h.other ? esc(h.about) + '<br>' : ''}${h.songs.length} song${h.songs.length > 1 ? 's' : ''} · ${mins(h.songs.reduce((n, s) => n + s.s, 0))}`, h.songs);
+  if (window.unseal && window.caches) o += `<button class="ls-keep" data-ls="keep" data-ls-note="${esc(all.map(x => x.f + ':' + x.b).join(','))}">Keep this day's sound on this phone</button>`;
+  return o;
+}
+/* Each row says whether its sound is already on the phone, or how much there is to fetch. */
+async function listenNotes() {
+  if (!window.unseal || !window.caches) return;
+  try {
+    const c = await caches.open('field-guide-files');
+    for (const el of document.querySelectorAll('[data-ls-note]')) {
+      let need = 0; for (const x of el.dataset.lsNote.split(',')) { const [f, b] = x.split(':'); if (f && !(await c.match(new URL(f, location.href).href))) need += Number(b); }
+      if (el.dataset.ls === 'keep') { if (!LS.keeping) { el.textContent = need ? `Keep this day's sound on this phone · ${size(need)}` : `This day's sound is on this phone`; el.disabled = !need; } }
+      else { el.textContent = need ? ' · ' + size(need) + ' to fetch' : ' · on this phone'; el.classList.toggle('here', !need); }
+    }
+  } catch {}
+}
+function soundFile(tr, say) {
+  if (!window.unseal) return Promise.resolve(tr.f);
+  if (LS.url[tr.f]) return Promise.resolve(LS.url[tr.f]);
+  return LS.get[tr.f] || (LS.get[tr.f] = (async () => {
+    const r = await fetch(tr.f); if (!r.ok) throw new Error('missing');
+    let buf = new Uint8Array(tr.b + 28), n = 0;
+    if (r.body && r.body.getReader) {
+      for (const rd = r.body.getReader();;) {
+        const {done, value} = await rd.read(); if (done) break;
+        if (n + value.length > buf.length) { const big = new Uint8Array(Math.max(buf.length * 2, n + value.length)); big.set(buf.subarray(0, n)); buf = big; }
+        buf.set(value, n); n += value.length; say && say(Math.min(1, n / (tr.b + 28)));
+      }
+    } else { buf = new Uint8Array(await r.arrayBuffer()); n = buf.length; }
+    const plain = await window.unsealBytes(buf.subarray(0, n)), names = Object.keys(LS.url);
+    if (names.length > 3) for (const k of names) if (!LS.cur || LS.cur.f !== k) { URL.revokeObjectURL(LS.url[k]); delete LS.url[k]; }   /* keep little unlocked sound in memory */
+    return LS.url[tr.f] = URL.createObjectURL(new Blob([plain], {type: tr.m || 'audio/mp4'}));
+  })().finally(() => { delete LS.get[tr.f]; }));
+}
+/* Remember how far the read-aloud got, so it carries on from there next time. */
+function listenKeepPlace() {
+  const a = LS.a, tr = LS.cur; if (!a || !tr || !LS.live || tr.kind !== 'voice') return;
+  LS.at = a.currentTime; const at = store.get('hq-listen-at', {});
+  if (a.ended || a.currentTime > (a.duration || tr.s) - 8) delete at[tr.id]; else at[tr.id] = Math.round(a.currentTime);
+  store.set('hq-listen-at', at);
+}
+function listenAudio() {
+  if (LS.a) return LS.a;
+  const a = LS.a = new Audio(); a.preload = 'auto';
+  a.addEventListener('timeupdate', () => { if (!LS.live) return; listenPaint(); if (Math.abs(a.currentTime - LS.at) > 5) listenKeepPlace(); });
+  for (const ev of ['play', 'pause', 'playing', 'waiting', 'loadedmetadata', 'seeked']) a.addEventListener(ev, () => { if (LS.live) listenPaint(); });
+  a.addEventListener('ended', () => { if (!LS.live) return; listenKeepPlace(); if (LS.cur.kind === 'song' && listenNext(true)) return; listenPaint(); });
+  a.addEventListener('error', () => { if (LS.live) { LS.live = false; LS.state = 'failed'; listenDraw(); } });
+  /* a film and the sound never play over each other */
+  document.addEventListener('play', e => { if (e.target.tagName === 'VIDEO' && LS.live) a.pause(); }, true);
+  if (navigator.mediaSession) try {
+    const on = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch {} };
+    on('play', () => a.play().catch(() => {})); on('pause', () => a.pause());
+    on('seekbackward', () => { a.currentTime = Math.max(0, a.currentTime - 15); }); on('previoustrack', () => { a.currentTime = Math.max(0, a.currentTime - 15); });
+    on('nexttrack', () => listenNext());
+  } catch {}
+  return a;
+}
+function listenStart(tr, at) {
+  const a = listenAudio();
+  if (LS.cur && LS.cur.id === tr.id && LS.live) { if (at != null) a.currentTime = at; a.play().catch(() => {}); return listenPaint(); }
+  listenKeepPlace();
+  LS.cur = tr; LS.live = false; LS.state = 'getting'; LS.pct = 0; LS.want = at; LS.at = 0;
+  try { a.pause(); } catch {}
+  if (window.unseal) { try { a.src = HUSH; a.play().catch(() => {}); } catch {} }
+  listenDraw();
+  soundFile(tr, x => { if (LS.cur === tr) { LS.pct = x; listenPaint(); } }).then(url => {
+    if (LS.cur !== tr) return;
+    const from = at != null ? at : tr.kind === 'voice' ? (store.get('hq-listen-at', {})[tr.id] || 0) : 0;
+    a.addEventListener('loadedmetadata', () => { if (LS.cur === tr && from > 0.5 && from < (a.duration || tr.s) - 4) a.currentTime = from; }, {once: true});
+    LS.live = true; LS.state = ''; LS.want = from; a.src = url; a.play().catch(() => {});
+    try { navigator.mediaSession.metadata = new MediaMetadata({title: tr.title, artist: fmt(tr.date), album: 'Field Guide'}); } catch {}
+    listenDraw(); setTimeout(listenNotes, 2500);
+    if (tr.kind === 'song') { const h = heardOn(tr.date), nx = h && h.songs[h.songs.findIndex(s => s.id === tr.id) + 1]; if (nx) soundFile(nx).catch(() => {}); }   /* have the next song ready before this one ends */
+  }, () => { if (LS.cur === tr) { LS.state = 'failed'; listenDraw(); } });
+}
+/* The next part of the read-aloud, or the next song. Says whether there was one. */
+function listenNext(auto) {
+  const a = LS.a, tr = LS.cur; if (!tr) return false;
+  if (tr.kind === 'voice') { const c = tr.ch[partNow() + 1]; if (!c || !LS.live) return false; a.currentTime = c[0]; if (a.paused) a.play().catch(() => {}); return true; }
+  const h = heardOn(tr.date), nx = h && h.songs[h.songs.findIndex(s => s.id === tr.id) + 1];
+  if (nx) listenStart(nx, 0);
+  return !!nx;
+}
+function listenStop() {
+  listenKeepPlace();
+  if (LS.a) try { LS.a.pause(); LS.a.removeAttribute('src'); LS.a.load(); } catch {}
+  LS.cur = null; LS.live = false; LS.state = ''; listenDraw();
+}
+/* Draw the cards again from what is playing; listenPaint then only moves the bar, the clock and the names. */
+function listenDraw() {
+  for (const box of document.querySelectorAll('[data-listen]')) { const d = T.days.find(x => x.date === box.dataset.listen), h = heard(d); if (h) box.innerHTML = listenInner(d, h); }
+  let bar = $('#listenbar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'listenbar'; bar.hidden = true; document.body.appendChild(bar); }
+  const cur = LS.cur, away = cur && !document.querySelector(`[data-listen="${cur.date}"] [data-ls-deck]`);
+  bar.hidden = !away; document.body.classList.toggle('ls-away', !!away);
+  bar.innerHTML = away ? `<button class="ls-main" data-ls="toggle"></button><button class="ls-where" data-ls="open" aria-label="Open the day this belongs to"><b data-ls-title></b><small>${fmt(cur.date)} · ${cur.kind === 'voice' ? 'the day read aloud' : 'songs for the day'}</small></button><button data-ls="stop">Stop</button>` : '';
+  listenPaint(); listenNotes();
+}
+function listenPaint() {
+  const a = LS.a, tr = LS.cur; if (!tr) return;
+  const live = LS.live, t = live ? a.currentTime : LS.want || 0, dur = live && isFinite(a.duration) && a.duration ? a.duration : tr.s, playing = live && !a.paused && !a.ended, i = partNow();
+  const part = tr.kind === 'voice' ? tr.ch[i] : null;
+  const title = LS.state === 'getting' ? 'Getting the sound' + (LS.pct ? ' · ' + Math.round(LS.pct * 100) + '%' : '')
+    : LS.state === 'failed' ? (navigator.onLine === false ? 'Not on this phone yet. It needs a connection the first time.' : 'The sound did not arrive. Check the connection.')
+    : part ? (part[1] ? part[1] + ' · ' : '') + part[2] : tr.title;
+  const lab = LS.state === 'failed' ? 'Try again' : LS.state === 'getting' ? 'Wait' : playing ? 'Pause' : 'Play';
+  document.querySelectorAll('[data-ls-title]').forEach(el => { if (el.textContent !== title) el.textContent = title; });
+  document.querySelectorAll('[data-ls=toggle]').forEach(b => { if (b.dataset.lab !== lab) { b.dataset.lab = lab; b.innerHTML = (playing ? I.pause : I.play) + '<span>' + lab + '</span>'; } });
+  const deck = document.querySelector(`[data-listen="${tr.date}"] [data-ls-deck="${tr.kind}"]`); if (!deck) return;
+  $('u', deck).style.width = (LS.state === 'getting' ? LS.pct * 100 : Math.min(100, t / dur * 100)).toFixed(2) + '%';
+  deck.classList.toggle('getting', LS.state === 'getting');
+  const seek = $('[data-ls-seek]', deck); if (Date.now() - LS.drag > 700) seek.value = Math.round(t); seek.disabled = !live;
+  $('[data-ls-t]', deck).textContent = clock(t); $('[data-ls-d]', deck).textContent = clock(dur);
+  const rows = [...deck.querySelectorAll('[data-ls-at],[data-ls-song]')], on = tr.kind === 'voice' ? i : rows.findIndex(r => r.dataset.lsSong === String(tr.n));
+  rows.forEach((r, k) => r.classList.toggle('on', k === on));
+  $('[data-ls=next]', deck).disabled = on >= rows.length - 1; $('[data-ls=back]', deck).disabled = !live;
+  const w = $('[data-ls-words]', deck); if (w && w.dataset.of !== tr.id) { w.dataset.of = tr.id; w.textContent = tr.words || 'The words are not written down for this song.'; }
+}
+function listenTap(el) {
+  const k = el.dataset.ls, box = el.closest('[data-listen]'), date = box ? box.dataset.listen : LS.cur && LS.cur.date, h = date && heardOn(date), a = listenAudio();
+  if (el.dataset.lsAt != null) return h && h.voice && listenStart(h.voice, Number(el.dataset.lsAt));
+  if (el.dataset.lsSong != null) { const s = h && h.songs.find(x => String(x.n) === el.dataset.lsSong); return s && listenStart(s, 0); }
+  if (k === 'voice') return h && h.voice && listenStart(h.voice);
+  if (k === 'songs') return h && h.songs[0] && listenStart(h.songs[0], 0);
+  if (k === 'keep') return keepSound(date);
+  if (!LS.cur) return;
+  if (k === 'open') { location.hash = (window.KEYPREFIX || '') + '/day/' + LS.cur.date; return; }
+  if (k === 'stop') return listenStop();
+  if (k === 'next') return listenNext();
+  if (k === 'back') { if (LS.live) a.currentTime = Math.max(0, a.currentTime - 15); return; }
+  if (k !== 'toggle') return;
+  if (LS.state === 'failed') { const tr = LS.cur; LS.cur = null; return listenStart(tr, LS.want); }
+  if (!LS.live) return;
+  if (a.paused || a.ended) { if (a.ended) a.currentTime = 0; a.play().catch(() => {}); } else a.pause();
+}
+/* Called after every redraw of the page. A read-aloud of the other route stops when the route is switched. */
+function listenSync() {
+  if (!window.LISTEN) return;
+  const cur = LS.cur, h = cur && heardOn(cur.date);
+  if (cur && cur.kind === 'voice' && !(h && h.voice && h.voice.id === cur.id)) return listenStop();
+  listenDraw();
+  /* Today's read-aloud is small. Fetch it while there is signal, so it is there on a mountain road. */
+  if (!LS.warm && window.unseal && window.caches && navigator.onLine !== false) {
+    LS.warm = true; const w = where();
+    if (w.phase === 'during') setTimeout(async () => { for (const x of ((window.LISTEN[w.t] || {}).voice || []).filter(Boolean)) try { await (await fetch(x.f)).arrayBuffer(); } catch {} listenNotes(); }, 6000);
+  }
+}
+/* Keep all of one day's sound on the phone: both routes read aloud, and every song. */
+async function keepSound(date) {
+  if (LS.keeping || !window.unseal || !window.caches) return;
+  if (navigator.onLine === false) return toast('Saving sound needs a connection');
+  LS.keeping = true;
+  const all = soundFiles(date), c = await caches.open('field-guide-files'), say = t => document.querySelectorAll('[data-ls=keep]').forEach(b => { b.textContent = t; });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+  let have = 0;
+  for (let i = 0; i < all.length; i++) {
+    const u = new URL(all[i].f, location.href).href;
+    try {
+      if (!(await c.match(u))) {
+        say(`Saving ${i + 1} of ${all.length}`);
+        const r = await fetch(u); if (!r.ok) throw 0;
+        await r.arrayBuffer();
+        for (let k = 0; k < 20 && !(await c.match(u)); k++) await new Promise(ok => setTimeout(ok, 250));
+        if (!(await c.match(u))) { const again = await fetch(u); if (again.ok) await c.put(u, again); }
+      }
+      if (await c.match(u)) have++;
+    } catch {}
+  }
+  LS.keeping = false; listenNotes();
+  toast(have === all.length ? 'Sound saved for offline' : 'Some sound could not be saved');
+}
+document.addEventListener('input', e => { const s = e.target.closest && e.target.closest('[data-ls-seek]'); if (s && LS.live) { LS.drag = Date.now(); LS.a.currentTime = Number(s.value); } });
+document.addEventListener('toggle', e => { const x = e.target; if (x.dataset && x.dataset.lsList) LS.open[x.dataset.lsList] = x.open; }, true);
 /* Directions start from where the phone is, so one tap in the car begins the drive. */
 const dirTo = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 function placeRow(p, stars) {
@@ -1433,7 +1710,7 @@ function dayBody(d, live, extra = '') {
     ${live ? '' : routeBtn(d, false)}
     <p class="lead">${esc(d.summary)}</p>
     <p class="sub">${esc(d.move)}</p>
-    ${filmCard(d)}
+    ${filmCard(d)}${listenCard(d)}
     ${daybar(d, live)}
     ${heads(d)}
     ${fl.length ? `<section><div class="sec-h"><h2>Flight${fl.length > 1 ? 's' : ''}</h2></div>${fl.map(f => passCard(f)).join('')}</section>` : ''}
@@ -1737,7 +2014,7 @@ function route() {
   chipsInView();
   liveWeather();
   if (name === 'journey') keptNote();
-  filmNotes();
+  filmNotes(); listenSync();
 }
 /* A chosen chip may sit off the edge of its row; slide the row so it shows. */
 function chipsInView() { document.querySelectorAll('.chips').forEach(row => { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2); }); }
@@ -1777,6 +2054,7 @@ document.addEventListener('click', e => {
   const ps = e.target.closest('[data-parts-shut]'); if (ps) { const box = ps.closest('.parts'), top = (box.closest('li') || box).getBoundingClientRect().top; box.open = false; if (top < 70) scrollBy(0, top - 70); return; }
   if (e.target.closest('[data-fm=keep]')) return keepFilms();
   if (e.target.closest('#film')) return filmTap(e);
+  const ls = e.target.closest('[data-ls],[data-ls-at],[data-ls-song]'); if (ls) return listenTap(ls);
   const fc = e.target.closest('[data-film]'); if (fc) { e.preventDefault(); return openFilm(fc.dataset.film); }
   if (e.target.closest('#viewer')) {
     const a = e.target.closest('[data-vw=prev],[data-vw=next]'), tr = $('#viewer .vw-track');
@@ -1814,7 +2092,7 @@ let ty = null, sw = null;
 document.addEventListener('touchstart', e => {
   const p = e.touches[0];
   if (!$('#story').hidden) ty = p.clientY;
-  else sw = shown.name === 'day' && e.touches.length === 1 && !e.target.closest('.scenes,.chips,.daybar,.map,.pgal,#viewer,#film') ? [p.clientX, p.clientY] : null;
+  else sw = shown.name === 'day' && e.touches.length === 1 && !e.target.closest('.scenes,.chips,.daybar,.map,.pgal,.ls-bar,#viewer,#film') ? [p.clientX, p.clientY] : null;
 }, {passive: true});
 document.addEventListener('touchend', e => {
   const p = e.changedTouches[0];
@@ -1873,6 +2151,7 @@ window.setPlaces = data => {
   window.unsealBytes = b => crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12)}, key, b.subarray(12));
   window.FILMS = p.films || null;
   window.STEP_PICS = p.step_pics || null;
+  window.LISTEN = p.listen || null;
   window.SEALED_DOCS = p.docs;
   window.PAPERS = p.papers || null;
   window.openDoc = async path => {
@@ -1909,21 +2188,27 @@ window.setPlaces = data => {
     const keep = new Set(Object.values(p.films || {}).flatMap(f => [f.f, f.c, f.t])), c = await caches.open('field-guide-files');
     for (const req of await c.keys()) { const m = /\/(v\/[^/]+)$/.exec(new URL(req.url).pathname); if (m && !keep.has(m[1])) await c.delete(req); }
   })().catch(() => {});
+  /* The same for sound: a recording that was made again has a new name. */
+  (async () => {
+    if (!window.caches) return;
+    const keep = new Set(Object.values(p.listen || {}).flatMap(h => (h.voice || []).concat(h.songs || []).filter(Boolean).map(x => x.f))), c = await caches.open('field-guide-files');
+    for (const req of await c.keys()) { const m = /\/(s\/[^/]+)$/.exec(new URL(req.url).pathname); if (m && !keep.has(m[1])) await c.delete(req); }
+  })().catch(() => {});
   let asked = 0;
   window.checkUpdate = async () => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '095d0bcb8489' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== 'ac0f848bff95' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '095d0bcb8489') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'ac0f848bff95') {
         const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '095d0bcb8489'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', 'ac0f848bff95'); toast('Saved for offline use'); }
       }
     } catch {}
   }
