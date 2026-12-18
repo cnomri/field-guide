@@ -22,6 +22,7 @@
   --sans:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --r:24px; --r-s:14px; --ease:cubic-bezier(.22,.8,.24,1);
   --tabs-h:64px; --pad:20px; --sea:#D9E3E1; --land:#FBF7EF;
+  --soon:#C9A227; --desk:#B4552A;
 }
 body[data-act="1"]{--accent:#A85A1B;--accent-soft:#F5DFBC}
 body[data-act="2"]{--accent:#3B6A49;--accent-soft:#DCE9CE}
@@ -30,10 +31,10 @@ body[data-act="4"]{--accent:#2B6885;--accent-soft:#D2E8F0}
 @media (prefers-color-scheme:dark){
   :root{--paper:#15130F;--paper-2:#1D1A15;--card:#211E18;--ink:#F3ECDD;--ink-2:#CFC6B4;--mute:#978E7D;
     --line:rgba(243,236,221,.14);--shade:rgba(243,236,221,.06);
-    --ok:#8CCBA6;--ok-soft:#1F3A2C;--warn:#F0A27A;--warn-soft:#43251A;--due:#E3C768;--due-soft:#3B3216;--sea:#10181B;--land:#26221B}
-  body[data-act="1"]{--accent:#F0B46A;--accent-soft:#3A2A14}
+    --ok:#8CCBA6;--ok-soft:#1F3A2C;--warn:#EFA0AE;--warn-soft:#40212A;--due:#A9BDF0;--due-soft:#212B47;--sea:#10181B;--land:#26221B;--soon:#A9BDF0;--desk:#CFC6B4}
+  body[data-act="1"]{--accent:#B9B5EE;--accent-soft:#25233F}
   body[data-act="2"]{--accent:#A9D3A0;--accent-soft:#1F3222}
-  body[data-act="3"]{--accent:#F3B27A;--accent-soft:#3D2716}
+  body[data-act="3"]{--accent:#8FD6C6;--accent-soft:#17322D}
   body[data-act="4"]{--accent:#8FCDE3;--accent-soft:#16303A}
 }
 *{box-sizing:border-box;margin:0}
@@ -118,6 +119,7 @@ details.past[open] summary{margin-bottom:12px}
 .chip.paid{background:var(--ok-soft);color:var(--ok)}
 .chip.scheduled{background:var(--due-soft);color:var(--due)}
 .chip.hotel{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme:dark){.chip.hotel{background:var(--shade);color:var(--desk)}}   /* a steady quiet colour: on the forest days the accent made it look like Paid */
 .chip.open{background:var(--warn-soft);color:var(--warn)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin-top:14px;font-size:14.5px}
 .kv dt{color:var(--mute)}
@@ -211,7 +213,7 @@ details.past[open] summary{margin-bottom:12px}
 .db-axis span{position:absolute;transform:translateX(-50%)}
 .db-axis span:last-child{transform:translateX(-100%)}
 .daybar .fine{margin-top:6px}
-@media (prefers-color-scheme:dark){.daybar{--night:#1A2148;--dawn:#C97F45;--day:#EBCB7E}.db-track i.dark{border-color:#7F8BC0}.db-track i.dark::after{background:#7F8BC0}}
+@media (prefers-color-scheme:dark){.daybar{--night:#1A2148;--dawn:#5F6CB0;--day:#A9C6DE}.db-track i.dark{border-color:#7F8BC0}.db-track i.dark::after{background:#7F8BC0}}
 
 /* timeline */
 .tl{list-style:none;padding:0;position:relative}
@@ -234,6 +236,26 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .tl div{min-width:0}
 .tl b{font-weight:600;display:block;line-height:1.3}
 .tl p{font-size:14.5px;color:var(--ink-2);margin-top:3px;text-wrap:pretty}
+/* a step's labelled lines: one quiet row says how many there are and opens them. Plain ink, no act colour. */
+.parts{min-width:0}
+.tl .parts{grid-column:2/-1;margin-top:10px}
+.live .parts{margin-top:12px}
+.parts summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 9px 0 13px;border-radius:12px;background:var(--shade);font-size:13.5px;color:var(--mute);list-style:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.parts summary::-webkit-details-marker{display:none}
+.parts summary b{flex:none;display:inline;font-weight:600;line-height:inherit;color:var(--ink);white-space:nowrap}
+.parts summary span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.parts summary i{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--ink-2);transition:transform .18s var(--ease)}
+.parts summary svg{width:18px;height:18px}
+.parts summary:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.parts summary:focus-visible,.p-shut:focus-visible,.tl-all:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+.parts[open] summary span{visibility:hidden}
+.parts[open] summary i{transform:rotate(180deg)}
+.parts dl{margin:0;padding:13px 0 0;display:grid;gap:13px}
+.parts dt{font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
+.parts dd{margin:2px 0 0;font-size:14.5px;color:var(--ink-2);text-wrap:pretty}
+.p-shut{display:block;min-height:44px;margin-top:4px;padding:0 13px 0 0;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.p-shut:active,.tl-all:active{opacity:.6}
+.sec-h .tl-all{margin:-14px -6px -14px 8px;padding:14px 6px;font-size:13.5px;font-weight:600;color:var(--ink)}
 .aside p{font-size:15.5px;color:var(--ink-2);text-wrap:pretty}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .links a,.links button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink)}
@@ -360,6 +382,8 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .plist .more .warnp{color:var(--warn)}
 .plist .more .fine{margin-top:8px}
 .plist .acts{margin-top:12px}
+.plist .more>.acts:first-child{margin:2px 0 14px;flex-wrap:nowrap}
+.plist .more>.acts:first-child .btn{padding:0 15px;min-height:46px}
 .plist .btn{min-height:42px;flex:0 1 auto;padding:0 18px}
 .star{width:44px;height:44px;display:grid;place-items:center;margin-top:6px;color:var(--mute);transition:transform .14s var(--ease)}
 .star:active{transform:scale(.82)}
@@ -394,6 +418,7 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .plist li.pic .star::before{inset:8px}
 .plist li.pic .star svg{width:16px;height:16px}
 .plist li.hero .star.on,.plist li.pic .star.on{color:#FFD27A}
+@media (prefers-color-scheme:dark){.plist li.hero .star.on,.plist li.pic .star.on{color:#F3ECDD}}
 .pgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 var(--pad);margin:2px calc(var(--pad) * -1) 14px;padding:0 var(--pad);scrollbar-width:none}
 .pgal::-webkit-scrollbar{display:none}
 .pgal button{flex:none;height:212px;max-width:86%;padding:0;border-radius:14px;overflow:hidden;background:var(--shade);scroll-snap-align:start;transition:transform .14s var(--ease)}
@@ -423,6 +448,9 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .film-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 16px 14px}
 .film-t b{font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1}
 .film-t small{flex:none;font-size:13.5px;color:var(--mute)}
+.film-t{flex-wrap:wrap;row-gap:4px}
+.film-t small em{font-style:normal}
+.film-t small em.here{color:var(--ok);font-weight:600}
 #film{position:fixed;inset:0;z-index:75;height:100dvh;display:flex;flex-direction:column;background:#0b0a08;color:#fff;animation:vwin .22s var(--ease)}
 #film[hidden]{display:none}
 .fm-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px 20px}
@@ -445,7 +473,7 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .fm-ch button{display:flex;align-items:baseline;gap:12px;width:100%;padding:13px 12px;border-radius:14px;text-align:left;font-size:16.5px;color:rgba(255,255,255,.74)}
 .fm-ch small{flex:none;width:46px;font-size:13.5px;color:rgba(255,255,255,.46);font-variant-numeric:tabular-nums}
 .fm-ch button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
-.fm-ch button.on small{color:#F0B46A}
+.fm-ch button.on small{color:#A9D3A0}
 .fm-ch button:active{background:rgba(255,255,255,.16)}
 .fm-foot{flex:none;display:flex;gap:8px;width:100%;max-width:560px;margin:0 auto;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid rgba(255,255,255,.1)}
 .fm-foot:empty{display:none}
@@ -476,7 +504,7 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .big sup{font-size:.42em;vertical-align:top;position:relative;top:.22em;margin-right:2px}
 .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:18px 0 12px;background:var(--shade)}
 .bar i{display:block}
-.bar .p{background:var(--ok)}.bar .s{background:#C9A227}.bar .h{background:#B4552A}
+.bar .p{background:var(--ok)}.bar .s{background:var(--soon)}.bar .h{background:var(--desk)}
 .legend{display:grid;gap:9px}
 .legend div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:15px}
 .legend i{width:10px;height:10px;border-radius:50%}
@@ -546,6 +574,8 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
   #story .veil{background:linear-gradient(90deg,rgba(8,7,5,.72) 0%,rgba(8,7,5,.2) 52%,rgba(8,7,5,0) 70%),linear-gradient(180deg,rgba(8,7,5,.5) 0%,rgba(8,7,5,0) 20%,rgba(8,7,5,0) 55%,rgba(8,7,5,.7) 100%)}
 }
 /* lock (sealed edition) */
+/* The first open over a slow line: a quiet word instead of an empty screen while the trip data arrives. */
+#view:empty::before{content:"Opening the guide";position:fixed;inset:0;display:grid;place-items:center;font-family:var(--serif);font-size:26px;color:var(--mute);animation:fadein .6s 1.2s both}
 #lock{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:28px;text-align:center;background:var(--paper)}
 #lock[hidden]{display:none}
 #lock h1{font-size:44px}
@@ -564,6 +594,7 @@ body[data-turn=back] .fadein{animation-name:turnb}
   .daycard:hover img{filter:brightness(1.05)}
 }
 @media (prefers-reduced-motion:reduce){
+  .parts summary,.parts summary i{transition:none}
   .cover img,#story .plate.on img,.map .ring,.pulse{animation:none}
   .fadein,#story .s-bot>*{animation:none}
 }
@@ -595,6 +626,7 @@ body[data-turn=back] .fadein{animation-name:turnb}
   .film-card:hover .film-pic i{transform:scale(1.07)}
   .film-pic i{transition:transform .18s var(--ease)}
   .plist summary:hover b{color:var(--accent)}
+  .parts summary:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
   .fm-ch button:hover{background:rgba(255,255,255,.07)}
   .pn a:hover,.chips a:hover,.chips button:hover{border-color:var(--mute)}
 }
@@ -685,7 +717,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* Text with its phone numbers made tappable. A number needs a dash and ten digits or more, so dates and booking codes stay plain. A US number gets +1. */
 const dial = n => { const x = n.replace(/\D/g, ''); return n[0] === '+' ? '+' + x : x.length === 10 ? '+1' + x : x.length === 11 && x[0] === '1' ? '+' + x : x; };
-const rich = s => esc(s).replace(/\+?\d[\d-]{8,}\d/g, n => n.includes('-') && n.replace(/\D/g, '').length >= 10 ? `<a class="tel" href="tel:${dial(n)}">${n}</a>` : n);
+const rich = s => esc(s).replace(/\(\d{3}\) ?\d{3}-\d{4}|\+?\d[\d-]{8,}\d/g, n => n[0] === '(' || (n.includes('-') && n.replace(/\D/g, '').length >= 10) ? `<a class="tel" href="tel:${dial(n)}">${n}</a>` : n);
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const pd = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
@@ -733,7 +765,8 @@ const I = {
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M14.5 8l4 4-4 4M18.5 12H9.5"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
   route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.8"/><path d="M8.8 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.2"/><circle cx="18" cy="5" r="2.8"/></svg>',
-  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.500 9.500 12 15l5.500-5.500"/></svg>'
 };
 
 /* ---------- a day with two routes ----------
@@ -862,6 +895,19 @@ function stopName(s) {
   const label = {idea: 'Idea', booked: 'Booked', must: 'Must do'}[kind];
   return `<b>${esc(name)}</b>` + ((label || tags.length) ? `<span class="tags">${label ? `<i class="${kind}">${label}</i>` : ''}${tags.map(t => `<i>${esc(t)}</i>`).join('')}</span>` : '');
 }
+/* A step may carry labelled lines (`parts`) under its `detail`, which is then the short essence. They stay folded behind one row
+   that says how many there are and names the first ones; a tap opens them. What is open is remembered while the page lives, per
+   place on the page, day, route and step, so the half-minute redraw and the route switch do not shut a list someone is reading. */
+const OPEN = {};
+const partsOf = s => (Array.isArray(s.parts) ? s.parts : []).filter(p => p && p.label && p.text);
+const partKey = (d, s, where) => `${where}|${d.date}|${d.route_on === 2 ? 2 : 1}|${d.stops.indexOf(s)}`;
+function stopParts(d, s, where) {
+  const ps = partsOf(s); if (!ps.length) return '';
+  const key = partKey(d, s, where), name = p => esc(String(p.label).trim().replace(/:$/, ''));
+  return `<details class="parts" data-parts="${key}"${OPEN[key] ? ' open' : ''}><summary><b>${ps.length} detail${ps.length === 1 ? '' : 's'}</b><span>${ps.map(name).join(' · ')}</span><i aria-hidden="true">${I.down}</i></summary>
+    <dl>${ps.map(p => `<div><dt>${name(p)}</dt><dd>${rich(p.text)}</dd></div>`).join('')}</dl><button class="p-shut" data-parts-shut>Close details</button></details>`;
+}
+const allOpen = d => d.stops.every(s => !partsOf(s).length || OPEN[partKey(d, s, 'tl')]);
 const mapsQ = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 function goTo(st) {
   return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(st.hotel + ', ' + st.address);
@@ -893,7 +939,7 @@ function timeline(d, live) {
   return `<ol class="tl" data-live="tl">${d.stops.map((s, i) => {
     const x = ts[i]; let cls = '';
     if (live && x) cls = now >= x.end && !x.open ? 'past' : now >= x.a ? 'now' : '';
-    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}</li>`;
+    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}${stopParts(d, s, 'tl')}</li>`;
   }).join('')}</ol>`;
 }
 /* In your hand: the papers this hour calls for, first on the page. A flight that leaves today or within 14 hours, then the bed you check into today. */
@@ -939,8 +985,8 @@ function liveCard(d) {
   if (!cur && !nxt && !sky && !tom && !rb) return '<div data-live="card"></div>';
   const goNow = cur ? stopGo(d, cur, 1) : '', goNext = nxt ? stopGo(d, nxt, goNow ? 2 : 1) : '';
   return `<div class="live" data-live="card">
-    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${goNow}</div></div>` : ''}
-    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${goNext}</div></div>` : ''}
+    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${goNow}${stopParts(d, cur, 'card')}</div></div>` : ''}
+    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${goNext}${stopParts(d, nxt, 'card')}</div></div>` : ''}
     ${tom}
     ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Israel ${home}</span>` : ''}</div>` : ''}
     ${rb}
@@ -1076,6 +1122,9 @@ function dayMap(d) {
 /* ---------- places: researched picks near each bed ---------- */
 const KIND = { nature: 'Outdoors', view: 'Views', food: 'Food', coffee: 'Coffee', drink: 'Bars', culture: 'Sights', fun: 'Fun', town: 'Towns & walks', shop: 'Shops', stop: 'Supplies' };
 const pf = { region: '', kind: 'all' };
+/* On the phone the place list arrives a moment after the rest. Its tab is in place from the start, and the screen says what is happening: 'wait' while the list is on its way, 'off' when it could not be fetched. */
+let PLS = '';
+window.placesState = s => { PLS = s; if (T && !PL && parts()[0] === 'places') route(); };
 const dshort = s => { const d = pd(s); return DOW[d.getUTCDay()] + ' ' + d.getUTCDate(); };
 /* Where the phone is. Asked for only by a tap on "Near me"; after that it is used quietly while the phone still allows it. Nothing depends on it. */
 let HERE = (Q.get('at') || '').split(',').map(Number); if (HERE.length !== 2 || HERE.some(isNaN)) HERE = null;
@@ -1152,7 +1201,15 @@ let film = null;                 /* the film that is open */
 function filmCard(d) {
   const f = filmOf(d.date); if (!f) return '';
   return `<button class="film-card" data-film="${d.date}" aria-label="Play the film of this day"><span class="film-pic"><img data-ph="cover" data-name="${d.date}" alt=""><i>${I.play}</i></span>
-    <span class="film-t"><b>The day on film</b><small>${Math.round(f.s / 60)} min · ${f.ch.length} chapters</small></span></button>`;
+    <span class="film-t"><b>The day on film</b><small>${Math.round(f.s / 60)} min · ${f.ch.length} chapters<em data-film-note="${d.date}"></em></small></span></button>`;
+}
+/* On the phone a film is a download of 9 to 26 MB the first time. Its card says which it is: already here, or how much to fetch. */
+async function filmNotes() {
+  if (!window.unseal || !window.caches) return;
+  try {
+    const c = await caches.open('field-guide-files');
+    for (const el of document.querySelectorAll('[data-film-note]')) { const d = el.dataset.filmNote, here = !!(await c.match(filmHref(d))); el.textContent = here ? ' · on this phone' : ' · ' + mb(filmOf(d).b) + ' to fetch'; el.classList.toggle('here', here); }
+  } catch {}
 }
 /* A film that is already on its way is not asked for twice: closing and reopening the player joins the same download. */
 const filmGet = {};
@@ -1204,10 +1261,12 @@ function openFilm(date) {
   v.addEventListener('error', () => { if (v.getAttribute('src')) fail('This device cannot play the film', 'It is saved in a format that iPhones, Macs and recent Android phones play.'); });
   me.load = () => {
     v.controls = !window.unseal; wait.hidden = !window.unseal; wait.innerHTML = `<b>Getting the film</b><i><u></u></i><small>${mb(f.b)} · it stays on this phone afterwards</small>`;
-    const bar = $('u', wait);
-    filmFile(date, x => { if (film === me && bar) bar.style.width = Math.round(x * 100) + '%'; }).then(url => {
+    const bar = $('u', wait), note = $('small', wait); let from = null;
+    /* Once the line's speed shows, say how long is left: a film can take minutes on a weak signal. */
+    const left = x => { const now = Date.now(); if (!from) { from = [now, x]; return; } if (now - from[0] < 3000 || x <= from[1]) return; const s = (now - from[0]) / 1000 * (1 - x) / (x - from[1]); note.textContent = `${mb(f.b)} · about ${s < 55 ? Math.max(5, Math.round(s / 5) * 5) + ' seconds' : s < 90 ? '1 minute' : Math.round(s / 60) + ' minutes'} left · it stays on this phone`; };
+    filmFile(date, x => { if (film === me && bar) { bar.style.width = Math.round(x * 100) + '%'; left(x); } }).then(url => {
       if (film !== me) return;
-      wait.hidden = true; v.controls = true; v.src = url;
+      wait.hidden = true; v.controls = true; v.src = url; setTimeout(filmNotes, 2500);
       const at = store.get('hq-film-at', {})[date] || 0;
       v.addEventListener('loadedmetadata', () => { if (at > 5 && at < v.duration - 20) v.currentTime = at; }, {once: true});
       v.play().catch(() => {});
@@ -1248,7 +1307,8 @@ async function keepFilms() {
   if (keeping || !window.unseal || !window.caches || !window.FILMS) return;
   if (navigator.onLine === false) return toast('Saving films needs a connection');
   keeping = true;
-  const all = Object.keys(window.FILMS).sort(), c = await caches.open('field-guide-files');
+  /* the days still ahead first, so a slow hotel line that gives up half way has saved the films you need next */
+  const t = today(), all = Object.keys(window.FILMS).sort((a, b) => (a < t) - (b < t) || (a < b ? -1 : 1)), c = await caches.open('field-guide-files');
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   let have = 0;
   for (let i = 0; i < all.length; i++) {
@@ -1269,16 +1329,18 @@ async function keepFilms() {
   if (have === all.length) { keepSay(`All ${have} films are on this phone`); toast('All films saved for offline'); }
   else { keepSay(`${have} of ${all.length} films saved · tap to try the rest`); toast('Some films could not be saved'); }
 }
+/* Directions start from where the phone is, so one tap in the car begins the drive. */
+const dirTo = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
 function placeRow(p, stars) {
   const meta = [p.label && p.label.length <= 34 ? p.label : KIND[p.kind], p.time, p.price].filter(Boolean).join(' · ');
   const line = (k, v) => v ? `<p><b>${k}</b> ${esc(v)}</p>` : '';
   const ph = phOf(p);
   return `<li${ph.length ? ` class="${p.top ? 'hero' : 'pic'}"` : ''}><details><summary>${ph.length ? `<span class="pth"><img data-ph="thumb" data-name="${esc(ph[0][0])}" data-pk="${esc(p.region)}:${p.top ? 0 : 1}" alt=""></span>` : ''}<div class="ptx"><b>${esc(p.name)}</b><small>${far(p) != null ? `<u>${farText(far(p))}</u> · ` : ''}${p.top ? '<i>Top pick</i> · ' : ''}${esc(meta)}</small><p>${esc(p.why)}</p></div></summary>
-    <div class="more">${ph.length ? `<div class="pgal">${ph.map((x, i) => `<button data-photo="${esc(p.id)}" data-at="${i}" style="aspect-ratio:${x[1]}/${x[2]}" aria-label="Photo ${i + 1} of ${ph.length}, ${esc(p.name)}"><img data-ph="full" data-name="${esc(x[0])}" alt=""></button>`).join('')}</div>` : ''}${p.do ? `<p>${esc(p.do)}</p>` : ''}
-      ${p.hours.length ? `<p><b>Open</b> ${p.hours.map(h => (h[0] ? `<span class="hd">${dshort(h[0])}</span> ` : '') + esc(h[1])).join('<br>')}</p>` : ''}
+    <div class="more"><div class="acts"><a class="btn" href="${dirTo(p.name + ', ' + p.address)}" target="_blank" rel="noopener">${I.pin}Directions</a><a class="btn ghost" href="${mapsQ(p.name + (p.address ? ', ' + p.address : ''))}" target="_blank" rel="noopener">${I.places}Map</a>${p.url ? `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener">${I.arrow}Source</a>` : ''}</div>
+      ${ph.length ? `<div class="pgal">${ph.map((x, i) => `<button data-photo="${esc(p.id)}" data-at="${i}" style="aspect-ratio:${x[1]}/${x[2]}" aria-label="Photo ${i + 1} of ${ph.length}, ${esc(p.name)}"><img data-ph="full" data-name="${esc(x[0])}" alt=""></button>`).join('')}</div>` : ''}${p.do ? `<p>${esc(p.do)}</p>` : ''}
+      ${p.hours.length ? `<p><b>Open</b> ${p.hours.map((h, i) => (h[0] ? `<span class="hd">${dshort(h[0])}</span> ` : '') + esc(i || h[0] ? h[1] : h[1].replace(/^Open\s+(?=\S)/, ''))).join('<br>')}</p>` : ''}
       ${line('Best time', p.best)}${line('Cost', p.cost)}${line('Book', p.book)}${line('Getting there', p.getting)}${line('Good to know', p.tip)}${line('Where', [p.area, p.address].filter(Boolean).join(' · '))}
       ${p.gap ? `<p class="warnp"><b>Not confirmed</b> ${esc(p.gap)}</p>` : ''}
-      <div class="acts"><a class="btn" href="${mapsQ(p.name + (p.address ? ', ' + p.address : ''))}" target="_blank" rel="noopener">${I.pin}Map</a>${p.url ? `<a class="btn ghost" href="${esc(p.url)}" target="_blank" rel="noopener">${I.arrow}Source</a>` : ''}</div>
       <p class="fine">${p.verified ? 'Checked' : 'Looked up'}${p.checked ? ' on ' + fmt(p.checked, false) : ''}${p.plan ? ' · already in our plan' : ''}${p.near ? ' · a walk from the hotel' : ''}${p.days.length ? ' · fits ' + (p.days.length > 3 && p.days.length === (PL.regions.find(r => r.id === p.region) || { dates: [] }).dates.length ? 'every day here' : p.days.map(dshort).join(', ')) : ''}</p></div></details>
     <button class="star ${stars[p.id] ? 'on' : ''}" data-star="${esc(p.id)}" aria-label="Star ${esc(p.name)}" aria-pressed="${!!stars[p.id]}">${I.star}</button></li>`;
 }
@@ -1309,7 +1371,7 @@ function dayBody(d, live, extra = '') {
     ${daybar(d, live)}
     ${heads(d)}
     ${fl.length ? `<section><div class="sec-h"><h2>Flight${fl.length > 1 ? 's' : ''}</h2></div>${fl.map(f => passCard(f)).join('')}</section>` : ''}
-    <section><div class="sec-h"><h2>The plan</h2><span>${d.stops.length} steps</span></div>${timeline(d, live)}
+    <section><div class="sec-h"><h2>The plan</h2><span>${d.stops.length} steps${d.stops.some(s => partsOf(s).length) ? `<button class="tl-all" data-parts-all>${allOpen(d) ? 'Close all' : 'Open all'}</button>` : ''}</span></div>${timeline(d, live)}
       ${d.links.length ? `<div class="links">${d.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${I.arrow}${esc(l.label)}</a>`).join('')}</div>` : ''}</section>
     ${extra}
     ${dayMap(d)}
@@ -1379,12 +1441,12 @@ V.day = date => {
   </div></div>`;
 };
 V.places = (arg, day) => {
-  if (!PL) return V.now();
+  if (!PL) return !PLS ? V.now() : `<div class="page fadein p-places"><div class="sheet plain"><div class="pagehead"><h1>Good places</h1><p>${PLS === 'wait' ? 'Getting the place list.' : 'The place list is not on this phone yet. It needs a connection once. After that it works with no signal.'}</p>${PLS === 'off' ? '<div class="acts" style="margin-top:18px"><button class="btn" data-places-again>Try again</button></div>' : ''}</div></div></div>`;
   const w = where(), stars = store.get('hq-stars', {});
   const cur = PL.regions.find(r => r.id === arg) || PL.regions.find(r => r.id === pf.region) || PL.regions.find(r => r.dates.includes(w.t)) || PL.regions[0];
   if (pf.region !== cur.id) { pf.region = cur.id; pf.kind = cur.dates.includes(w.t) ? w.t : 'top'; }
   if (day && cur.dates.includes(day)) pf.kind = day;
-  document.body.dataset.act = (T.days.find(d => d.date === cur.dates[0]) || w.day).act;
+  document.body.dataset.act = (T.days.find(d => d.date === cur.dates[cur.dates.length >> 1]) || w.day).act;
   const all = PL.places.filter(p => p.region === cur.id), count = {};
   all.forEach(p => { count[p.kind] = (count[p.kind] || 0) + 1; });
   const kinds = Object.keys(count).sort((a, b) => count[b] - count[a]);
@@ -1508,8 +1570,8 @@ V.money = () => {
     <div class="bar"><i class="p" style="width:${paid/total*100}%"></i><i class="s" style="width:${sched/total*100}%"></i><i class="h" style="width:${desk/total*100}%"></i></div>
     <div class="legend">
       <div><i style="background:var(--ok)"></i><span>Already paid</span><b>${money(paid)}</b></div>
-      <div><i style="background:#C9A227"></i><span>Charged automatically soon</span><b>${money(sched)}</b></div>
-      <div><i style="background:#B4552A"></i><span>Pay at the hotel desk</span><b>${money(desk)}</b></div>
+      <div><i style="background:var(--soon)"></i><span>Charged automatically soon</span><b>${money(sched)}</b></div>
+      <div><i style="background:var(--desk)"></i><span>Pay at the hotel desk</span><b>${money(desk)}</b></div>
     </div></div>
     <div class="m-rest"><section><div class="sec-h"><h2>Coming charges</h2><span>${money(sched + desk)} left</span></div><ul class="ledger">
       ${coming.map(s => `<li><time>${fmt(s.due_date, false)}</time><div><b>${esc(s.short)}</b><small>${s.payment_bucket === 'hotel' ? 'Pay at the desk on arrival' : 'Card charged automatically'}</small></div><span>${money(s.total_usd)}</span></li>`).join('')}
@@ -1585,22 +1647,31 @@ async function liveWeather() {
 
 /* ---------- router and events ---------- */
 let shown = { name: '', day: '', live: '' };
+/* Each screen remembers how far it was scrolled. Going back lands where you left; so does returning to a tab within ten minutes. A fresh link starts at the top. */
+const keptY = {}; let hop = '', seq = 0;
 function parts() { let h = location.hash.slice(1); if (h.startsWith('k=')) h = h.includes('/') ? h.slice(h.indexOf('/')) : ''; const [, name = 'now', arg, more] = h.split('/'); return [name, arg, more]; }
 function route() {
-  const [name, arg, more] = parts(), cameFrom = shown.name === 'day' ? shown.day : '';
+  const [name, arg, more] = parts(), cameFrom = shown.name === 'day' ? shown.day : '', path = [name, arg, more].join('/');
+  if (shown.name) { keptY[shown.path] = [scrollY, Date.now()]; if (shown.name !== 'day') keptY['tab:' + shown.name] = [scrollY, Date.now()]; }
+  const back = !!(history.state && history.state.n), was = back ? keptY[path] : hop === 'tab' && keptY['tab:' + name] && Date.now() - keptY['tab:' + name][1] < 6e5 ? keptY['tab:' + name] : null;
+  hop = '';
   const view = name === 'day' ? V.day(arg) : (V[name] || V.now)(arg, more);
   $('#view').innerHTML = view;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === (name === 'day' ? 'journey' : (V[name] ? name : 'now'))));
   const target = name === 'wallet' && arg ? document.getElementById(arg) : null;
   const w = where();
-  if (target) { const fold = target.closest('details'); if (fold) fold.open = true; target.scrollIntoView({block: 'start'}); }
+  if (target) { const fold = target.closest('details'); if (fold) fold.open = true; }
+  if (target && !was) target.scrollIntoView({block: 'start'});
+  else if (was && !(name === 'journey' && cameFrom)) scrollTo(0, was[0]);   /* from a day page the journey still opens on that day's card */
   else if (name === 'journey' && !arg) { const c = document.getElementById('card-' + (cameFrom || (w.phase === 'during' ? w.t : ''))); c ? c.scrollIntoView({block: 'center'}) : scrollTo(0, 0); }
   else scrollTo(0, 0);
-  shown = { name, day: name === 'day' ? arg : '', live: w.phase + w.t };
+  shown = { name, day: name === 'day' ? arg : '', live: w.phase + w.t, path };
+  if (!back) try { history.replaceState({n: ++seq}, ''); } catch {}
   setTimeout(() => { delete document.body.dataset.turn; }, 400);
   chipsInView();
   liveWeather();
   if (name === 'journey') keptNote();
+  filmNotes();
 }
 /* A chosen chip may sit off the edge of its row; slide the row so it shows. */
 function chipsInView() { document.querySelectorAll('.chips').forEach(row => { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2); }); }
@@ -1628,7 +1699,16 @@ async function copy(text) {
   try { await navigator.clipboard.writeText(text); } catch { const a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch {} a.remove(); }
   toast('Copied ' + text);
 }
+/* A step's lines were opened or closed: remember it, and keep the "Open all" button honest. `toggle` does not bubble, so it is caught on the way down. */
+document.addEventListener('toggle', e => {
+  const x = e.target; if (!x.dataset || !x.dataset.parts) return;
+  OPEN[x.dataset.parts] = x.open;
+  const all = $('[data-parts-all]'); if (all) all.textContent = [...document.querySelectorAll('.tl .parts')].every(y => y.open) ? 'Close all' : 'Open all';
+}, true);
 document.addEventListener('click', e => {
+  const pa = e.target.closest('[data-parts-all]'); if (pa) { const all = [...document.querySelectorAll('.tl .parts')], want = all.some(x => !x.open); all.forEach(x => { x.open = want; }); pa.textContent = want ? 'Close all' : 'Open all'; return; }
+  /* The button at the foot of an open list closes it and brings its step back into view. */
+  const ps = e.target.closest('[data-parts-shut]'); if (ps) { const box = ps.closest('.parts'), top = (box.closest('li') || box).getBoundingClientRect().top; box.open = false; if (top < 70) scrollBy(0, top - 70); return; }
   if (e.target.closest('[data-fm=keep]')) return keepFilms();
   if (e.target.closest('#film')) return filmTap(e);
   const fc = e.target.closest('[data-film]'); if (fc) { e.preventDefault(); return openFilm(fc.dataset.film); }
@@ -1640,10 +1720,13 @@ document.addEventListener('click', e => {
   }
   const pho = e.target.closest('[data-photo]'); if (pho) { e.preventDefault(); return openViewer(pho.dataset.photo, Number(pho.dataset.at)); }
   const dl = e.target.closest('[data-doc]'); if (dl && window.openDoc) { e.preventDefault(); return window.openDoc(dl.dataset.doc); }
+  const tb = e.target.closest('#tabs a');
+  if (tb) { if (tb.dataset.tab === shown.name) { e.preventDefault(); scrollTo({top: 0, behavior: 'smooth'}); return; } hop = 'tab'; setTimeout(() => { hop = ''; }, 600); }   /* the tab you are on takes you to its top */
   const nav = e.target.closest('a[href^="#/"]'); if (nav && window.KEYPREFIX) { e.preventDefault(); location.hash = window.KEYPREFIX + nav.getAttribute('href').slice(1); return; }
   const c = e.target.closest('[data-copy]'); if (c) return copy(c.dataset.copy);
   const sd = e.target.closest('[data-send]'); if (sd) return sendDay(sd.dataset.send);
   const rt = e.target.closest('[data-route]'); if (rt) return pickRoute(rt.dataset.route, Number(rt.dataset.n));
+  if (e.target.closest('[data-places-again]')) return window.getPlaces && window.getPlaces();
   const nr = e.target.closest('[data-near]'); if (nr) { if (HERE && pf.kind !== 'here') { pf.kind = 'here'; redrawPlaces(); } locate(true); return; }
   const kd = e.target.closest('[data-kind]'); if (kd) { pf.kind = kd.dataset.kind; const y = scrollY; $('#view').innerHTML = V.places(pf.region).replace('page fadein', 'page'); scrollTo(0, y); chipsInView(); return; }
   const sr = e.target.closest('[data-star]'); if (sr) { const stars = store.get('hq-stars', {}), id = sr.dataset.star; if (stars[id]) delete stars[id]; else stars[id] = 1; store.set('hq-stars', stars); sr.classList.toggle('on', !!stars[id]); sr.setAttribute('aria-pressed', !!stars[id]); return; }
@@ -1680,7 +1763,7 @@ function turnDay(n) {
 addEventListener('hashchange', () => { closeViewer(); closeFilm(); route(); });
 
 function tabs() {
-  $('#tabs').innerHTML = '<div>' + [['now', 'Today'], ['journey', 'Journey'], ['places', 'Places'], ['wallet', 'Wallet'], ['money', 'Money']].filter(x => x[0] !== 'places' || PL).map(([k, l]) => `<a href="#/${k}" data-tab="${k}">${I[k]}${l}</a>`).join('') + '</div>';
+  $('#tabs').innerHTML = '<div>' + [['now', 'Today'], ['journey', 'Journey'], ['places', 'Places'], ['wallet', 'Wallet'], ['money', 'Money']].filter(x => x[0] !== 'places' || PL || PLS).map(([k, l]) => `<a href="#/${k}" data-tab="${k}">${I[k]}${l}</a>`).join('') + '</div>';
 }
 function start(trip, storyData, artMap, mapData, placesData) {
   T = trip; BASE = trip.days; layRoutes(); S = storyData; ART = artMap || {}; MAP = mapData || null; PL = placesData && placesData.places && placesData.places.length ? placesData : null;
@@ -1734,9 +1817,11 @@ window.setPlaces = data => {
     if (!window.open(url, '_blank')) location.href = url;
   };
   if (!m) history.replaceState(null, '', '#' + window.KEYPREFIX + '/now');
+  window.placesState(p.places_file ? 'wait' : '');
   start(p.trip, p.story, p.art, p.map, null);
   /* Places arrive on their own, after the guide is already usable. Offline they come from the saved copy. */
-  const places = p.places_file ? unseal(p.places_file).then(b => { const d = JSON.parse(new TextDecoder().decode(b)); window.setPlaces(d); return d; }).catch(() => null) : Promise.resolve(null);
+  window.getPlaces = () => { window.placesState('wait'); return unseal(p.places_file).then(b => { const d = JSON.parse(new TextDecoder().decode(b)); window.setPlaces(d); return d; }).catch(() => { window.placesState('off'); return null; }); };
+  const places = p.places_file ? window.getPlaces() : Promise.resolve(null);
   const packsOf = d => d && d.packs ? Object.values(d.packs).flat().filter(Boolean) : [];
   /* Photo previews come in packs. Drop the packs an older version left on the phone. */
   places.then(async d => {
@@ -1755,16 +1840,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '84fda3ceddd3' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== 'aed7a0f486df' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '84fda3ceddd3') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'aed7a0f486df') {
         const all = Object.values(p.art).concat(Object.values(p.docs), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '84fda3ceddd3'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', 'aed7a0f486df'); toast('Saved for offline use'); }
       }
     } catch {}
   }
