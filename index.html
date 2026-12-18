@@ -148,6 +148,32 @@ section{margin-top:38px}
 .live .acts{margin-top:14px}
 .live .btn.ghost{border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
 
+/* whole-day Google Maps route button: neutral high-contrast surface, zero glare */
+.route-wrap{margin-top:16px}
+.live .route-wrap{margin-top:14px}
+.route-wrap+.acts{margin-top:10px}
+.route-parts{display:grid;gap:8px}
+.route-btn{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;min-height:58px;
+  padding:10px 16px 10px 12px;border-radius:18px;background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);
+  color:var(--ink);text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transition:transform 140ms var(--ease),background 140ms var(--ease),border-color 140ms var(--ease)}
+.route-btn:active{transform:scale(.98);background:var(--paper-2)}
+.route-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.route-btn .r-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--shade);color:var(--ink);flex:none}
+.route-btn .r-ic svg{width:19px;height:19px}
+.route-btn .r-tx{min-width:0}
+.route-btn .r-tx b,.live .route-btn .r-tx b{display:block;font-size:15.5px;font-weight:600;line-height:1.25;color:var(--ink)}
+.route-btn .r-tx small,.live .route-btn .r-tx small{display:block;font-size:13px;font-weight:400;line-height:1.3;color:var(--ink-2);margin:2px 0 0;gap:0}
+.route-btn .r-ar{display:grid;place-items:center;color:var(--mute)}
+.route-btn .r-ar svg{width:17px;height:17px}
+.route-note,.live .route-note{font-size:12.5px;line-height:1.35;color:var(--mute);margin:7px 2px 0}
+@media (prefers-color-scheme:dark){
+  .route-btn{background:#25221B;border-color:rgba(243,236,221,.22)}
+  .route-btn:active{background:#2E2A22}
+  .route-btn .r-ic{background:rgba(243,236,221,.10)}
+  .live .route-btn{background:#1D1A15;border-color:rgba(243,236,221,.20)}
+}
+
 /* the day as a bar of night and daylight */
 .daybar{--night:#27304F;--dawn:#E39A5B;--day:#F6DFA2;margin-top:22px}
 .db-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-2)}
@@ -509,6 +535,7 @@ body[data-turn=back] .fadein{animation-name:turnb}
 @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (hover:hover) and (pointer:fine){
   .btn:hover{opacity:.9}.links a:hover{background:var(--accent-soft)}
+  .route-btn:hover{background:var(--paper-2);border-color:color-mix(in srgb,var(--ink) 32%,transparent)}
   .daycard:hover img{filter:brightness(1.05)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -676,6 +703,7 @@ const I = {
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h3.5"/></svg>',
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M14.5 8l4 4-4 4M18.5 12H9.5"/></svg>',
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+  route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.8"/><path d="M8.8 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.2"/><circle cx="18" cy="5" r="2.8"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>'
 };
 
@@ -788,6 +816,21 @@ function stopGo(d, s) {
   if (!s.map && !bed) return '';
   return `<a class="go" href="${bed ? goTo(st) : mapsQ(s.map)}" target="_blank" rel="noopener" aria-label="Open ${esc(bed ? st.hotel : s.map)} in Maps">${I.pin}</a>`;
 }
+/* Whole-day Google Maps route button, derived from trip.json at build time. */
+function routeBtn(d, isToday) {
+  const r = d.day_route; if (!r || !r.legs || !r.legs.length) return '';
+  const meta = (r.stops ? `${r.stops} stop${r.stops === 1 ? '' : 's'}` : 'Direct') + ` · ${r.mode} · Google Maps`;
+  const title = isToday ? 'Open today’s route' : 'Open day route';
+  const notes = [];
+  if (r.legs.length > 1) notes.push('Split into parts to stay inside Google Maps’ 9-stop limit.');
+  else if (r.app_note) notes.push('Opens best in the Google Maps app.');
+  if (r.note) notes.push(r.note);
+  const hint = notes.length ? `<p class="route-note">${esc(notes.join(' '))}</p>` : '';
+  if (r.legs.length === 1) {
+    return `<div class="route-wrap"><a class="route-btn" href="${esc(r.legs[0].url)}" target="_blank" rel="noopener"><i class="r-ic" aria-hidden="true">${I.route}</i><span class="r-tx"><b>${title}</b><small>${esc(meta)}</small></span><i class="r-ar" aria-hidden="true">${I.arrow}</i></a>${hint}</div>`;
+  }
+  return `<div class="route-wrap"><div class="route-parts">${r.legs.map(leg => `<a class="route-btn part" href="${esc(leg.url)}" target="_blank" rel="noopener"><i class="r-ic" aria-hidden="true">${I.route}</i><span class="r-tx"><b>${esc(leg.label)}</b><small>${esc(r.mode)} · Google Maps</small></span><i class="r-ar" aria-hidden="true">${I.arrow}</i></a>`).join('')}</div>${hint}</div>`;
+}
 function timeline(d, live) {
   const now = NOW(), ts = stopTimes(d);
   return `<ol class="tl" data-live="tl">${d.stops.map((s, i) => {
@@ -835,13 +878,15 @@ function liveCard(d) {
     const t2 = stopTimes(tmr), k = t2.findIndex(x => x);
     if (k >= 0) tom = `<div class="l-next"><time>${t2[k].label}</time><div><small>Tomorrow starts${t2[k].tz !== d.tz ? ' · ' + ZONE[t2[k].tz] + ' time' : ''}</small>${stopName(tmr.stops[k])}</div></div>`;
   }
-  if (!cur && !nxt && !sky && !tom) return '<div data-live="card"></div>';
+  const rb = routeBtn(d, true);
+  if (!cur && !nxt && !sky && !tom && !rb) return '<div data-live="card"></div>';
   return `<div class="live" data-live="card">
     ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${esc(cur.detail)}</p></div>${stopGo(d, cur)}</div>` : ''}
     ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${esc(nxt.detail)}</p>`}</div>${stopGo(d, nxt)}</div>` : ''}
     ${tom}
     ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Home ${home}</span>` : ''}</div>` : ''}
-    ${st && !flying ? `<div class="acts"><a class="btn" href="${goTo(st)}" target="_blank" rel="noopener">${I.pin}Go to ${esc(st.short.split(' · ')[0])}</a>${st.phone ? `<a class="btn ghost" href="tel:${st.phone.replace(/\s/g, '')}" aria-label="Call the hotel">${I.phone}Call</a>` : ''}</div>` : ''}
+    ${rb}
+    ${st && !flying ? `<div class="acts"><a class="btn ${rb ? 'ghost' : ''}" href="${goTo(st)}" target="_blank" rel="noopener">${I.pin}Go to ${esc(st.short.split(' · ')[0])}</a>${st.phone ? `<a class="btn ghost" href="tel:${st.phone.replace(/\s/g, '')}" aria-label="Call the hotel">${I.phone}Call</a>` : ''}</div>` : ''}
   </div>`;
 }
 /* The day as one bar: night, daylight, the plan's stops and, on a live day, where the clock is. */
@@ -862,9 +907,10 @@ function driveLine(d) {
   return `<p class="fine">${x.round_trip ? `${esc(x.from)} to ${esc(x.to)} and back` : `${esc(x.from)} to ${esc(x.to)}`}: ${lasts(x.minutes)} at the wheel, ${x.km} km via ${esc(x.via)}, without stops. ${esc(x.source)}, read ${fmt(x.checked, false)}.</p>`;
 }
 function dayText(d) {
-  const st = d.stay && stayOf(d.stay), x = d.drive_direct;
+  const st = d.stay && stayOf(d.stay), x = d.drive_direct, r = d.day_route;
   return [`Day ${d.n} · ${fmt(d.date)} · ${d.title}`, '', ...d.stops.map(s => `${s.time}  ${s.what.replace(/\s*\([^)]*\)/g, '')}`), '',
     x ? `Drive: ${lasts(x.minutes)} at the wheel, ${x.km} km${x.round_trip ? ' round trip' : ''}` : d.drive_km ? `Drive: about ${km(d.drive_km)}` : '',
+    r ? (r.legs.length === 1 ? `Route: ${r.url}` : r.legs.map(l => `Route (${l.label}): ${l.url}`).join('\n')) : '',
     st ? `Sleep: ${st.hotel}, ${st.address.replace(', United States', '')}` : `Sleep: ${d.sleep}`].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').trim();
 }
 function weather(d) {
@@ -1194,6 +1240,7 @@ function dayBody(d, live, extra = '') {
   return `
     ${live ? inHand(d) + liveCard(d) : ''}
     ${facts(d)}
+    ${live ? '' : routeBtn(d, false)}
     <p class="lead">${esc(d.summary)}</p>
     <p class="sub">${esc(d.move)}</p>
     ${filmCard(d)}
@@ -1631,16 +1678,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== 'c7d1c7e0f822' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== '6b763d8f2abf' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'c7d1c7e0f822') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== '6b763d8f2abf') {
         const all = Object.values(p.art).concat(Object.values(p.docs), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', 'c7d1c7e0f822'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', '6b763d8f2abf'); toast('Saved for offline use'); }
       }
     } catch {}
   }
