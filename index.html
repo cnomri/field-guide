@@ -323,6 +323,89 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .map text.geo{font-family:var(--serif);font-style:italic;font-weight:400;font-size:15px;fill:var(--mute);stroke:none;letter-spacing:.02em}
 .map text.air{font-size:11.5px;fill:var(--ink-2);stroke:var(--land)}
 .map-cap{font-size:13.5px;color:var(--mute);margin-top:10px}
+
+/* how you get there and where it is: a move between two steps, the number on the map, one line that places you */
+.mv{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.mv>i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.mv>i svg{width:16px;height:16px}
+.mv b{display:inline;font-weight:600;font-size:15px;line-height:26px}
+.mv span{font-size:14px;color:var(--mute);margin-left:7px}
+.mv p{font-size:14.5px;color:var(--ink-2);margin:0;text-wrap:pretty}
+.tl li.leg{display:block;padding:0 0 20px 56px}
+.tl li.leg::before{background:none;border-left:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);top:28px}
+.tl li.leg .mv{gap:13px}
+.tl li.leg .mv>i{position:relative;z-index:1}
+.live .mv{margin-top:10px}
+.live .mv>i{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.live .mv b{display:inline}
+.here{display:grid;grid-template-columns:17px 1fr;gap:7px;align-items:start;font-size:14px;color:var(--ink-2);margin-top:7px}
+.here svg{width:17px;height:17px;margin-top:2px;color:var(--accent)}
+i.no{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--paper);font-style:normal;font-size:13px;font-weight:700;line-height:1;vertical-align:1.5px}
+.tl div>i.no{float:left;margin:0 8px 0 0}
+.wh-t{font-size:16px;color:var(--ink-2);margin:0 0 14px;text-wrap:pretty}
+/* the close-up map: night ground in both themes */
+.close{--go:#8FD6C6;--known:#C9BFA6;--m-ink:#F6F0E2;--m-mute:#B9B09C;--m-deep:#14120E;margin:0 calc(var(--pad) * -1);position:relative;background:#15130F}
+body[data-act="4"] .close{--go:#8FCDE3}
+.close svg{display:block;width:100%;height:auto}
+.close .under{fill:none;stroke:rgba(10,9,7,.72);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.close .way{fill:none;stroke:var(--go);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.close .way.walk{stroke-width:3.6;stroke-dasharray:.1 7}
+.close .way.bus{stroke:var(--m-ink);stroke-width:2.6;stroke-dasharray:7 6}
+.close .way.known{stroke:var(--known);stroke-width:2.6;stroke-dasharray:2 6}
+.close .way.rail{stroke:var(--m-ink);stroke-width:3}
+.close .way.house{fill:rgba(246,240,226,.14);stroke:#B9B09C;stroke-width:1.4}
+.close text{font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--m-mute);paint-order:stroke;stroke:rgba(16,14,11,.82);stroke-width:3.4px;stroke-linejoin:round}
+.close text.sea,.close text.hill{font-family:var(--serif);font-style:italic;font-weight:400;font-size:15px;stroke-width:2px;letter-spacing:.02em}
+.close text.sea{fill:#7FA3B4}
+.close text.nm{font-size:13.5px;font-weight:700;fill:var(--m-ink)}
+.close .rd rect{fill:#2C2922;stroke:#8E8064;stroke-width:1}
+.close .rd text{font-size:11px;font-weight:700;fill:#D9CDB2;stroke:none}
+.close .b{fill:var(--go);stroke:var(--m-deep);stroke-width:2}
+.close .pin.plain .b{fill:var(--m-ink)}
+.close .pin.past{opacity:.6}
+.close .pin[data-to-stop]{cursor:pointer}
+.close text.n{font-size:13px;font-weight:800;fill:var(--m-deep);stroke:none}
+.close .ring{fill:none;stroke:var(--go);stroke-width:2;opacity:.6}
+.close figcaption{display:grid;gap:5px;padding:12px var(--pad) 14px;font-size:14.5px;font-weight:600;color:var(--m-ink)}
+.close figcaption i{display:inline-block;width:22px;height:0;border-top:3.4px solid var(--go);margin-right:9px;vertical-align:4px}
+.close figcaption i.known{border-top:2.6px dashed var(--known)}
+.close.ball svg{max-width:340px;margin:0 auto;padding-top:6px}
+.moves{list-style:none;padding:0;margin:4px 0 0}
+.moves li{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.moves li:last-child{border-bottom:0}
+.moves li>i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.moves li>i svg{width:16px;height:16px}
+.moves b{display:block;font-weight:600;font-size:15.5px;line-height:1.4}
+.moves b u{text-decoration:none;font-weight:400;color:var(--mute)}
+.moves b i.no{margin:0 6px 0 2px}
+.moves span{font-size:14.5px;color:var(--ink-2)}
+/* a walk-through inside a step: its map, then numbered steps, always open */
+.wk{min-width:0;margin-top:12px}
+.tl .wk{grid-column:1/-1;position:relative;z-index:1;background:var(--paper);padding-bottom:4px}      /* over the timeline's own line, so no line runs through the words */
+.tl time{white-space:nowrap}
+.tl time small{font-size:10.5px;color:var(--mute)}
+.wk h4,.vs h4{font-family:var(--sans);font-size:15.5px;font-weight:700;line-height:1.3}
+.wk h4{margin:16px 0 10px}
+.tl .wk .close{margin:0 calc(var(--pad) * -1)}
+.live .wk .close{margin:0 -18px}
+.wk ol{list-style:none;padding:0;margin:0;counter-reset:w;display:grid;gap:14px}
+.wk ol li{display:block;counter-increment:w;padding:0 0 0 40px;position:relative;min-height:28px}
+.wk ol li::before{content:counter(w);position:absolute;left:0;top:-2px;bottom:auto;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--shade);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink)}
+.wk ol li:last-child::before{display:grid}
+.wk ol b{display:block;font-size:15.5px;font-weight:600;line-height:1.35}
+.wk ol p{font-size:14.5px;color:var(--ink-2);margin-top:2px;text-wrap:pretty}
+/* two journeys side by side */
+.vs{margin-top:16px}
+.vs-h,.vs-r{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.vs-h{padding:0 0 9px;border-bottom:1.5px solid var(--line);font-size:14px;font-weight:700}
+.vs-h span:first-child{color:var(--mute)}
+.vs-h span:last-child{color:var(--accent)}
+.vs-r{padding:13px 0 14px;border-bottom:1px solid var(--line)}
+.vs-r h4{grid-column:1/-1}
+.vs-r span{font-size:14.5px;line-height:1.45;text-wrap:pretty}
+.vs-r span:nth-of-type(1){color:var(--mute)}
+.vs-r span:nth-of-type(2){color:var(--ink);font-weight:500}
+.vs+.wh-t{margin:16px 0 0}
 .act-h{margin:38px 0 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .act-h h2{font-size:29px}
 .act-h span{font-size:13.5px;font-weight:600;color:var(--accent);white-space:nowrap}
@@ -840,7 +923,12 @@ const I = {
   star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
   route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.8"/><path d="M8.8 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.2"/><circle cx="18" cy="5" r="2.8"/></svg>',
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
-  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.500 9.500 12 15l5.500-5.500"/></svg>'
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.500 9.500 12 15l5.500-5.500"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.500 5.800 7.600A2 2 0 0 1 7.700 6.300h8.600a2 2 0 0 1 1.900 1.300L20 12.500M4 12.500h16v5H4zM6.500 17.500v1.700M17.500 17.500v1.700"/><path d="M7.300 15h.1M16.600 15h.1"/></svg>',
+  walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.700" r="1.700"/><path d="M12.500 8.500 10 14l3.500 2.500 1 4.500M10 14l-1 3-2.500 3.500M12.500 8.500 8.500 10 7.500 13M12.500 8.500l2 2.800 3 .9"/></svg>',
+  bus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="4.500" width="15" height="13" rx="2.500"/><path d="M4.500 11.500h15M8 17.500V20M16 17.500V20M8 14.500h.1M16 14.500h.1"/></svg>',
+  train: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.500" width="12" height="13" rx="3"/><path d="M6 10.500h12M9.500 13.500h.1M14.500 13.500h.1M9 16.500 6.500 20.500M15 16.500l2.500 4"/></svg>',
+  bike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3.700"/><circle cx="18" cy="16" r="3.700"/><path d="M6 16 9.500 9h6L18 16M9.500 9l3.500 7M8 6.700h2.500M15.500 9l-1-2.500h2"/></svg>'
 };
 
 /* ---------- a day with two routes ----------
@@ -997,6 +1085,20 @@ function stopPic(d, s) {
     : `data-ph="step" data-name="${esc(name)}" data-pk="${esc(d.date)}"`;
   return `<button type="button" class="step-pic" data-step-pic="${esc(s.pic)}" data-step-title="${esc(title)}" data-step-date="${esc(d.date)}" aria-label="View picture: ${esc(title)}"><img ${attrs} decoding="async" alt=""></button>`;
 }
+/* How you get there and where it is, in the open. A step may carry `leg` (the move that brings you to it), `pin` (its number and
+   place on the day's close-up map), `where` (one line that says where you are standing) and `walk` (numbered steps, with a map). */
+const WAY = { car: ['By car', 'car'], walk: ['On foot', 'walk'], bus: ['By bus', 'bus'], shuttle: ['Free shuttle bus', 'bus'], train: ['By train', 'train'], bike: ['By bike', 'bike'], plane: ['In the air', 'plane'] };
+const legFar = l => l.km ? (l.km < 1 ? Math.round(l.km * 1000) + ' m' : l.km.toLocaleString('en-US') + ' km') : '';
+function legLine(l, cls) {
+  if (!l) return ''; const w = WAY[l.by] || WAY.car;
+  return `<div class="mv${cls ? ' ' + cls : ''}"><i aria-hidden="true">${I[w[1]]}</i><div><b>${esc(l.time)}</b><span>${[w[0].toLowerCase(), legFar(l)].filter(Boolean).join(' · ')}</span>${l.how ? `<p>${rich(l.how)}</p>` : ''}</div></div>`;
+}
+const whereLine = s => s.where ? `<p class="here">${I.places}<span>${rich(s.where)}</span></p>` : '';
+const pinNo = s => s.pin ? `<i class="no" aria-label="Number ${esc(s.pin.n)} on the map">${esc(s.pin.n)}</i>` : '';
+function stepWalk(d, s) {
+  const w = s.walk; if (!w) return '';
+  return `<div class="wk">${w.map ? closeMap(d, w.map) : ''}<h4>${esc(w.title)}</h4><ol>${w.steps.map(x => `<li><b>${esc(x.do)}</b>${x.how ? `<p>${rich(x.how)}</p>` : ''}</li>`).join('')}</ol></div>`;
+}
 const allOpen = d => d.stops.every(s => !partsOf(s).length || OPEN[partKey(d, s, 'tl')]);
 const mapsQ = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 function goTo(st) {
@@ -1029,7 +1131,7 @@ function timeline(d, live) {
   return `<ol class="tl" data-live="tl">${d.stops.map((s, i) => {
     const x = ts[i]; let cls = '';
     if (live && x) cls = now >= x.end && !x.open ? 'past' : now >= x.a ? 'now' : '';
-    return `<li class="${cls}"><time>${esc(s.time)}</time><i class="dot"></i><div>${stopName(s)}<p>${rich(s.detail)}</p></div>${stopGo(d, s)}${stopPic(d, s)}${stopParts(d, s, 'tl')}</li>`;
+    return `${s.leg ? `<li class="leg${cls === 'past' ? ' past' : ''}">${legLine(s.leg)}</li>` : ''}<li class="${cls}"${s.pin && d.stops.findIndex(x => x.pin && x.pin.n === s.pin.n) === i ? ` id="stop-${esc(s.pin.n)}"` : ''}><time>${esc(s.time).replace(/ (PT|ET|IST)$/, ' <small>$1</small>')}</time><i class="dot"></i><div>${pinNo(s)}${stopName(s)}<p>${rich(s.detail)}</p>${whereLine(s)}</div>${stopGo(d, s)}${stopPic(d, s)}${stepWalk(d, s)}${stopParts(d, s, 'tl')}</li>`;
   }).join('')}</ol>`;
 }
 /* In your hand: the papers this hour calls for, first on the page. A flight that leaves today or within 14 hours, then the bed you check into today. */
@@ -1060,7 +1162,7 @@ function liveCard(d) {
   let ci = -1, ni = -1;
   ts.forEach((x, i) => { if (!x) return; if (x.a <= now && (now < x.end || x.open)) ci = i; if (x.a > now && ni < 0) ni = i; });
   const cur = d.stops[ci], nxt = d.stops[ni];
-  const until = cur && !ts[ci].open ? ' · until ' + hm(ts[ci].end, d.tz) : '';
+  const until = cur && !ts[ci].open ? ' · until ' + hm(ts[ci].end, ts[ci].tz) : '';
   let sky = '';
   if (L) sky = now < L.riseAt ? `Sunrise in <b>${lasts((L.riseAt - now) / 6e4)}</b>` : now < L.setAt ? `<b>${lasts((L.setAt - now) / 6e4)}</b> of daylight left` : `Dark since <b>${hm(L.setAt, d.tz)}</b>`;
   const flying = T.flights.some(f => f.date === d.date && inst(f.date, f.from.time, f.from.tz) > now);
@@ -1075,8 +1177,8 @@ function liveCard(d) {
   if (!cur && !nxt && !sky && !tom && !rb) return '<div data-live="card"></div>';
   const goNow = cur ? stopGo(d, cur, 1) : '', goNext = nxt ? stopGo(d, nxt, goNow ? 2 : 1) : '';
   return `<div class="live" data-live="card">
-    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${stopPic(d, cur)}${goNow}${stopParts(d, cur, 'card')}</div></div>` : ''}
-    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${stopPic(d, nxt)}${goNext}${stopParts(d, nxt, 'card')}</div></div>` : ''}
+    ${cur ? `<div class="l-now"><div><small><i class="pulse"></i>Now${until}</small>${stopName(cur)}<p>${rich(cur.detail)}</p>${whereLine(cur)}${stopPic(d, cur)}${goNow}${stepWalk(d, cur)}${stopParts(d, cur, 'card')}</div></div>` : ''}
+    ${nxt ? `<div class="l-next"><time>${ts[ni].label}</time><div><small>${cur ? 'Then' : 'First up'} · in ${lasts((ts[ni].a - now) / 6e4)}</small>${stopName(nxt)}${cur ? '' : `<p>${rich(nxt.detail)}</p>`}${legLine(nxt.leg)}${stopPic(d, nxt)}${goNext}${stopParts(d, nxt, 'card')}</div></div>` : ''}
     ${tom}
     ${sky || home ? `<div class="l-sky">${sky ? `<span>${I.sun}<em>${sky}</em></span>` : '<span></span>'}${home ? `<span class="home">Israel ${home}</span>` : ''}</div>` : ''}
     ${rb}
@@ -1201,12 +1303,71 @@ function dayMap(d) {
   if (!leg) return two && dx && MAP && MAP.legs[d.date] ? `<section>${head}${driveLine(d)}</section>` : '';
   const xs = leg.line.map(p => p[0]), ys = leg.line.map(p => p[1]);
   const w = Math.min(...xs), e = Math.max(...xs), s = Math.min(...ys), n = Math.max(...ys), px = Math.max(.22, (e - w) * .16), py = Math.max(.2, (n - s) * .3);
-  const a = leg.line[0], b = lastOf(leg.line), key = l => l.from + l.to, seen = {}, top = a[1] >= b[1];
-  const svg = mapSvg({ box: [w - px, s - py, e + px, n + py], ratio: 1.5, alt: `The road from ${leg.from} to ${leg.to}`, draw: m => `
+  const a = leg.line[0], b = leg.turn || lastOf(leg.line), key = l => l.line.join(), seen = {}, top = a[1] >= b[1];   // a road that comes back is named at its farthest place
+  const svg = mapSvg({ box: [w - px, s - py, e + px, n + py], ratio: 1.5, alt: `The road from ${leg.from} to ${leg.to}${leg.turn ? ' and back' : ''}`, draw: m => `
     ${Object.values(MAP.legs).filter(l => key(l) !== key(leg) && !seen[key(l)] && (seen[key(l)] = 1)).map(l => `<path class="leg dim" d="${m.path(l.line)}"/>`).join('')}
     <path class="leg on" d="${m.path(leg.line)}"/><circle class="via" ${m.at(a[0], a[1])} r="4.4"/><circle class="dot here" ${m.at(b[0], b[1])} r="6"/>
     ${m.label(leg.from, a[0], a[1], top ? 't' : 'b')}${m.label(leg.to, b[0], b[1], top ? 'b' : 't')}` });
   return `<section>${head}<figure class="map inset">${svg}</figure>${driveLine(d)}</section>`;
+}
+
+/* ---------- close-up maps ----------
+   The ground (sea, hills, streets) is a picture made by tools/make-closeups.py. Names, lines and pins are drawn on top, so they stay
+   sharp and can show where you are now. The card is dark in both themes. `c` names the map and says which lines and pins to draw:
+   the day's own numbered pins, or `pins` instead of them, with `also` for a plain dot such as the hotel. `line:house` fills a building. */
+function closeMap(d, c) {
+  const M = MAP && MAP.close && MAP.close[c.map]; if (!M) return '';
+  const W = 400, H = Math.round(W * M.size[1] / M.size[0]), f = v => v.toFixed(1);
+  const [w, s, , n] = M.box || [0, 0, 0, 0], k = Math.cos((M.box ? (s + n) / 2 : 0) * Math.PI / 180), u = M.box ? W / ((M.box[2] - w) * k) : W / M.size[0];
+  const XY = M.box ? (la, lo) => [(lo - w) * k * u, (n - la) * u] : (x, y) => [x * u, y * u];
+  const path = pts => pts.map((p, i) => { const q = M.box ? XY(p[1], p[0]) : XY(p[0], p[1]); return (i ? 'L' : 'M') + f(q[0]) + ' ' + f(q[1]); }).join('');
+  const text = (t, x, y, side, cls, size) => {
+    const wd = t.length * size * .56; let a = 'middle';
+    if (side === 'l' && x - 15 - wd < 3) side = 'r'; else if (side === 'r' && x + 15 + wd > W - 3) side = 'l';
+    if (side === 'l') { x -= 15; y += size * .35; a = 'end'; } else if (side === 'r') { x += 15; y += size * .35; a = 'start'; }
+    else { y += side === 'b' ? 14 + size : side === 't' ? -15 : size * .35; x = Math.max(wd / 2 + 4, Math.min(W - wd / 2 - 4, x)); }
+    return `<text class="${cls}" x="${f(x)}" y="${f(y)}" text-anchor="${a}">${esc(t)}</text>`;
+  };
+  const live = d.date === where().t && where().phase === 'during', ts = live ? stopTimes(d) : [], now = NOW();
+  const own = {};                       // two steps at one place share its number: drawn once, lit while any of them is on
+  if (!c.pins) d.stops.forEach((x, i) => {
+    if (!x.pin || (x.pin.map && x.pin.map !== c.map)) return;
+    const p = own[x.pin.n] = own[x.pin.n] || Object.assign({ on: false, past: true }, x.pin), t = live && ts[i];
+    if (t && now >= t.a && (now < t.end || t.open)) p.on = true;
+    if (!t || now < t.end || t.open) p.past = false;
+  });
+  const pins = (c.also || []).concat(c.pins || Object.values(own));
+  const lines = (c.lines || []).flatMap(l => { const [id, kind] = l.split(':'), g = (M.lines || {})[id]; return g ? (typeof g[0][0] === 'number' ? [g] : g).map(x => [x, kind || 'drive']) : []; });
+  return `<figure class="close"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.alt || c.title || 'Map')}">
+    <image href="${art('map-' + c.map)}" width="${W}" height="${H}" preserveAspectRatio="none"/>
+    ${lines.filter(([, kind]) => kind !== 'house').map(([g]) => `<path class="under" d="${path(g)}"/>`).join('')}${lines.map(([g, kind]) => `<path class="way ${kind}" d="${path(g)}"/>`).join('')}
+    ${(M.names || []).filter(x => !(c.hide || []).includes(x.t)).map(x => { const [X, Y] = XY(x.at[0], x.at[1]);
+      return x.k === 'road' ? `<g class="rd"><rect x="${f(X - x.t.length * 3.6 - 4)}" y="${f(Y - 7.5)}" width="${f(x.t.length * 7.2 + 8)}" height="15" rx="4"/><text x="${f(X)}" y="${f(Y + 3.9)}" text-anchor="middle">${esc(x.t)}</text></g>` : text(x.t, X, Y, x.side || 'c', x.k, x.k === 'sea' ? 14 : 12); }).join('')}
+    ${pins.map(p => { const [X, Y] = XY(p.at[0], p.at[1]);
+      return `<g class="pin${p.on ? ' on' : p.past ? ' past' : ''}${p.n ? '' : ' plain'}"${p.n && !c.pins ? ` data-to-stop="${esc(p.n)}"` : ''}>${p.on ? `<circle class="ring" cx="${f(X)}" cy="${f(Y)}" r="15"/>` : ''}<circle class="b" cx="${f(X)}" cy="${f(Y)}" r="${p.n ? 10.5 : 5}"/>${p.n ? `<text class="n" x="${f(X)}" y="${f(Y + 4.6)}" text-anchor="middle">${esc(p.n)}</text>` : ''}${text(p.name, X, Y, p.side || 'r', 'nm', 13.5)}</g>`; }).join('')}
+  </svg></figure>`;
+}
+/* Where everything is: the close-up map, one line on how the places lie, and every move of the day in order. */
+function closeups(d) {
+  return (d.closeups || []).map(c => {
+    const legs = c.moves === false ? [] : d.stops.filter(s => s.leg && s.leg.to && (!c.moves || c.moves.includes(s.time)));
+    const map = closeMap(d, c); if (!map && !legs.length) return '';
+    return `<section class="where-all"><div class="sec-h"><h2>${esc(c.title)}</h2></div>${c.text ? `<p class="wh-t">${rich(c.text)}</p>` : ''}${map}
+      ${legs.length ? `<ol class="moves">${legs.map(s => { const w = WAY[s.leg.by] || WAY.car;
+        return `<li><i aria-hidden="true">${I[w[1]]}</i><div><b>${esc(s.leg.from)} <u>to</u> ${pinNo(s)}${esc(s.leg.to)}</b><span>${[s.leg.time, legFar(s.leg)].filter(Boolean).map(esc).join(' · ')}</span></div></li>`; }).join('')}</ol>` : ''}</section>`;
+  }).join('');
+}
+/* Two journeys side by side, one question at a time: the one you know on the left, today's on the right. */
+function versus(d) {
+  const v = d.versus; if (!v) return '';
+  const G = v.globe && MAP && MAP.close && MAP.close.globe;
+  const ball = G ? `<figure class="close ball"><svg viewBox="0 0 400 400" role="img" aria-label="${esc(v.globe.alt)}"><image href="${art('map-globe')}" width="400" height="400"/>
+    ${['home', 'coast'].map(k => `<path class="under" d="${G.lines[k].map((p, i) => (i ? 'L' : 'M') + (p[0] * .4).toFixed(1) + ' ' + (p[1] * .4).toFixed(1)).join('')}"/><path class="way ${k === 'home' ? 'known' : 'drive'}" d="${G.lines[k].map((p, i) => (i ? 'L' : 'M') + (p[0] * .4).toFixed(1) + ' ' + (p[1] * .4).toFixed(1)).join('')}"/>`).join('')}
+    ${[['tlv', 'Tel Aviv', 'b'], ['jfk', 'New York', 't'], ['lax', 'Los Angeles', 'b']].map(([k, t, side]) => { const x = G.dots[k][0] * .4, y = G.dots[k][1] * .4; return `<circle class="b" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><text class="nm" x="${Math.max(44, Math.min(356, x)).toFixed(1)}" y="${(y + (side === 'b' ? 20 : -11)).toFixed(1)}" text-anchor="middle">${t}</text>`; }).join('')}</svg>
+    <figcaption><span><i class="known"></i>${esc(v.globe.a)}</span><span><i></i>${esc(v.globe.b)}</span></figcaption></figure>` : '';
+  return `<section class="versus"><div class="sec-h"><h2>${esc(v.title)}</h2></div>${v.text ? `<p class="wh-t">${rich(v.text)}</p>` : ''}${ball}
+    <div class="vs"><div class="vs-h"><span>${esc(v.a)}</span><span>${esc(v.b)}</span></div>${v.rows.map(r => `<div class="vs-r"><h4>${esc(r.what)}</h4><span>${rich(r.a)}</span><span>${rich(r.b)}</span></div>`).join('')}</div>
+    ${v.after ? `<p class="wh-t">${rich(v.after)}</p>` : ''}</section>`;
 }
 
 /* ---------- places: researched picks near each bed ---------- */
@@ -1693,10 +1854,13 @@ function placesFor(d) {
   const fit = PL.places.filter(p => p.days.includes(d.date)); if (!fit.length) return '';
   const stars = store.get('hq-stars', {}), regs = PL.regions.filter(r => fit.some(p => p.region === r.id));
   /* starred first, then top picks; a place that fits fewer days belongs to this day more */
-  const pick = fit.filter(p => stars[p.id]).concat(fit.filter(p => p.top && !stars[p.id]).sort((a, b) => HERE ? far(a) - far(b) : a.days.length - b.days.length)).slice(0, 5);
+  /* a day with numbered places on its map: what lies within 3 km of them and is not a stop already, top picks first */
+  const pins = d.stops.filter(s => s.pin).map(s => s.pin.at), off = p => p.geo && p.geo.length === 2 ? Math.min(...pins.map(q => farKm(q, p.geo))) : 1e9;
+  const by = pins.length && !HERE, extra = by ? fit.filter(p => !p.plan && off(p) < 3) : fit.filter(p => p.top);
+  const pick = fit.filter(p => stars[p.id]).concat(extra.filter(p => !stars[p.id]).sort((a, b) => HERE ? far(a) - far(b) : by ? !!b.top - !!a.top || off(a) - off(b) : a.days.length - b.days.length)).slice(0, 5);
   if (!pick.length) return '';
   const n = r => fit.filter(p => p.region === r.id).length, to = r => `#/places/${r.id}/${d.date}`;
-  return `<section data-live="places"><div class="sec-h"><h2>Good places today</h2>${regs.length === 1 ? `<a href="${to(regs[0])}">All ${fit.length}</a>` : ''}</div>${HERE ? '<p class="map-cap" style="margin:-4px 0 10px">Nearest to you first.</p>' : ''}<ul class="plist">${pick.map(p => placeRow(p, stars)).join('')}</ul>
+  return `<section data-live="places"><div class="sec-h"><h2>Good places today</h2>${regs.length === 1 ? `<a href="${to(regs[0])}">All ${fit.length}</a>` : ''}</div>${HERE || by ? `<p class="map-cap" style="margin:-4px 0 10px">${HERE ? 'Nearest to you first.' : 'Close to today’s stops, if you have time to spare.'}</p>` : ''}<ul class="plist">${pick.map(p => placeRow(p, stars)).join('')}</ul>
     ${regs.length > 1 ? `<div class="chips" style="margin-top:12px">${regs.map(r => `<a href="${to(r)}">${esc(r.name)} <em>${n(r)}</em></a>`).join('')}</div>` : ''}</section>`;
 }
 
@@ -1711,6 +1875,7 @@ function dayBody(d, live, extra = '') {
     <p class="lead">${esc(d.summary)}</p>
     <p class="sub">${esc(d.move)}</p>
     ${filmCard(d)}${listenCard(d)}
+    ${versus(d)}${closeups(d)}
     ${daybar(d, live)}
     ${heads(d)}
     ${fl.length ? `<section><div class="sec-h"><h2>Flight${fl.length > 1 ? 's' : ''}</h2></div>${fl.map(f => passCard(f)).join('')}</section>` : ''}
@@ -2062,6 +2227,7 @@ document.addEventListener('click', e => {
     else if (e.target.closest('[data-vw]') || !e.target.closest('img')) closeViewer();
     return;
   }
+  const pn = e.target.closest('[data-to-stop]'); if (pn) { const li = document.getElementById('stop-' + pn.dataset.toStop); if (li) li.scrollIntoView({behavior: 'smooth', block: 'center'}); return; }
   const pho = e.target.closest('[data-photo]'); if (pho) { e.preventDefault(); return openViewer(pho.dataset.photo, Number(pho.dataset.at)); }
   const spc = e.target.closest('[data-step-pic]'); if (spc) { e.preventDefault(); return openStepPic(spc.dataset.stepPic, spc.dataset.stepTitle, spc.dataset.stepDate); }
   const dl = e.target.closest('[data-doc]'); if (dl && window.openDoc) { e.preventDefault(); return window.openDoc(dl.dataset.doc); }
@@ -2092,7 +2258,7 @@ let ty = null, sw = null;
 document.addEventListener('touchstart', e => {
   const p = e.touches[0];
   if (!$('#story').hidden) ty = p.clientY;
-  else sw = shown.name === 'day' && e.touches.length === 1 && !e.target.closest('.scenes,.chips,.daybar,.map,.pgal,.ls-bar,#viewer,#film') ? [p.clientX, p.clientY] : null;
+  else sw = shown.name === 'day' && e.touches.length === 1 && !e.target.closest('.scenes,.chips,.daybar,.map,.close,.pgal,.ls-bar,#viewer,#film') ? [p.clientX, p.clientY] : null;
 }, {passive: true});
 document.addEventListener('touchend', e => {
   const p = e.changedTouches[0];
@@ -2199,16 +2365,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '5ee49e54eaa0' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== '7d0c4a0401af' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '5ee49e54eaa0') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== '7d0c4a0401af') {
         const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '5ee49e54eaa0'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', '7d0c4a0401af'); toast('Saved for offline use'); }
       }
     } catch {}
   }
