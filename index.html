@@ -633,7 +633,10 @@ body[data-act="4"] .close{--go:#8FCDE3}
 .ls-list button.on small:first-child{color:var(--accent)}
 .ls-list button:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .ls-list p.ls-about{margin:0;padding:8px 13px 6px;font-size:13.5px;line-height:1.4;color:var(--mute)}
-.ls-words p{margin:0;padding:12px 13px 4px;font-size:15.5px;line-height:1.55;color:var(--ink-2);white-space:pre-line}
+.ls-words p{margin:0;padding:14px 13px 4px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.ls-words .vs{display:block;margin:0 0 28px}
+.ls-words .vs>span{display:block;margin:0 0 11px}
+.ls-words .vs.back{border-left:2px solid var(--accent-line,var(--line));padding-left:13px;color:var(--ink)}
 .ls-keep{display:block;width:100%;min-height:48px;padding:10px 16px;font-size:13.5px;font-weight:600;text-align:center;color:var(--ink)}
 .ls-keep:disabled{color:var(--ok)}
 /* When the page with the player is not on screen, a small bar above the tabs still pauses it and leads back. */
@@ -1675,6 +1678,12 @@ function listenInner(d, h) {
   if (window.unseal && window.caches) o += `<button class="ls-keep" data-ls="keep" data-ls-note="${esc(all.map(x => x.f + ':' + x.b).join(','))}">Keep this day's sound on this phone</button>`;
   return o;
 }
+/* A song's words: every sung line stands on its own, verses are set apart, and the part that comes back has a line beside it. */
+function songWords(t) {
+  if (!t) return 'The words are not written down for this song.';
+  const v = t.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  return v.map(x => `<span class="vs${v.indexOf(x) !== v.lastIndexOf(x) ? ' back' : ''}">${x.split('\n').map(l => `<span>${esc(l)}</span>`).join('')}</span>`).join('');
+}
 /* Each row says whether its sound is already on the phone, or how much there is to fetch. */
 async function listenNotes() {
   if (!window.unseal || !window.caches) return;
@@ -1788,7 +1797,7 @@ function listenPaint() {
   const rows = [...deck.querySelectorAll('[data-ls-at],[data-ls-song]')], on = tr.kind === 'voice' ? i : rows.findIndex(r => r.dataset.lsSong === String(tr.n));
   rows.forEach((r, k) => r.classList.toggle('on', k === on));
   $('[data-ls=next]', deck).disabled = on >= rows.length - 1; $('[data-ls=back]', deck).disabled = !live;
-  const w = $('[data-ls-words]', deck); if (w && w.dataset.of !== tr.id) { w.dataset.of = tr.id; w.textContent = tr.words || 'The words are not written down for this song.'; }
+  const w = $('[data-ls-words]', deck); if (w && w.dataset.of !== tr.id) { w.dataset.of = tr.id; w.innerHTML = songWords(tr.words); }
 }
 function listenTap(el) {
   const k = el.dataset.ls, box = el.closest('[data-listen]'), date = box ? box.dataset.listen : LS.cur && LS.cur.date, h = date && heardOn(date), a = listenAudio();
@@ -2377,16 +2386,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== 'de589e8cf6b2' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== 'a6ad7f47d6aa' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'de589e8cf6b2') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'a6ad7f47d6aa') {
         const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', 'de589e8cf6b2'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', 'a6ad7f47d6aa'); toast('Saved for offline use'); }
       }
     } catch {}
   }
