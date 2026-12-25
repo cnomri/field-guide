@@ -269,6 +269,10 @@ a.tel{color:var(--accent);font-weight:600;text-decoration:underline;text-decorat
 .p-shut:active,.tl-all:active{opacity:.6}
 .sec-h .tl-all{margin:-14px -6px -14px 8px;padding:14px 6px;font-size:13.5px;font-weight:600;color:var(--ink)}
 .aside p{font-size:15.5px;color:var(--ink-2);text-wrap:pretty}
+.ifs{margin:0;border-top:1px solid var(--line)}
+.ifs div{padding:12px 0;border-bottom:1px solid var(--line)}
+.ifs dt{font-size:15.5px;font-weight:600;color:var(--ink);text-wrap:pretty}
+.ifs dd{margin:3px 0 0;font-size:15.5px;color:var(--ink-2);text-wrap:pretty}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .links a,.links button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink)}
 .links a:active,.links button:active{background:var(--accent-soft)}
@@ -1347,6 +1351,14 @@ function closeMap(d, c) {
       return `<g class="pin${p.on ? ' on' : p.past ? ' past' : ''}${p.n ? '' : ' plain'}"${p.n && !c.pins ? ` data-to-stop="${esc(p.n)}"` : ''}>${p.on ? `<circle class="ring" cx="${f(X)}" cy="${f(Y)}" r="15"/>` : ''}<circle class="b" cx="${f(X)}" cy="${f(Y)}" r="${p.n ? 10.5 : 5}"/>${p.n ? `<text class="n" x="${f(X)}" y="${f(Y + 4.6)}" text-anchor="middle">${esc(p.n)}</text>` : ''}${text(p.name, X, Y, p.side || 'r', 'nm', 13.5)}</g>`; }).join('')}
   </svg></figure>`;
 }
+/* The backup plan is written as questions with their answers. Each question stands on its own line, so you find yours at a glance. */
+function backup(t) {
+  const rows = [];
+  for (const s of String(t || '').replace(/([.?!])\s+(?=[A-Z0-9])/g, '$1\n').split('\n')) {
+    if (/\?$/.test(s)) rows.push([s, []]); else if (!rows.length || /^(If|In) /.test(s)) rows.push(['', [s]]); else rows[rows.length - 1][1].push(s);
+  }
+  return rows.length < 2 ? `<p>${rich(t || '')}</p>` : `<dl class="ifs">${rows.map(([q, a]) => `<div>${q ? `<dt>${esc(q)}</dt>` : ''}${a.length ? `<dd>${rich(a.join(' '))}</dd>` : ''}</div>`).join('')}</dl>`;
+}
 /* Where everything is: the close-up map, one line on how the places lie, and every move of the day in order. */
 function closeups(d) {
   return (d.closeups || []).map(c => {
@@ -1883,7 +1895,7 @@ function dayBody(d, live, extra = '') {
       ${d.links.length ? `<div class="links">${d.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${I.arrow}${esc(l.label)}</a>`).join('')}</div>` : ''}</section>
     ${extra}
     ${dayMap(d)}
-    <section class="aside"><div class="sec-h"><h2>If things go sideways</h2></div><p>${rich(d.plan_b)}</p></section>
+    <section class="aside"><div class="sec-h"><h2>If things go sideways</h2></div>${backup(d.plan_b)}</section>
     ${placesFor(d)}
     ${st ? `<section><div class="sec-h"><h2>Tonight's bed</h2></div>${stayCard(st)}</section>` : ''}
     ${weather(d)}
@@ -2365,16 +2377,16 @@ window.setPlaces = data => {
     if (!navigator.onLine || Date.now() - asked < 3e5) return; asked = Date.now();
     try {
       const v = (await (await fetch('version.txt', {cache: 'no-store'})).text()).trim();
-      if (/^[0-9a-f]{12}$/.test(v) && v !== '2aedf9fd31da' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
+      if (/^[0-9a-f]{12}$/.test(v) && v !== 'b0fe773efb0f' && sessionStorage.getItem('hq-reloaded') !== v) { sessionStorage.setItem('hq-reloaded', v); location.reload(); }
     } catch {}
   };
   if ('serviceWorker' in navigator) {
     try {
       await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      if (navigator.onLine && localStorage.getItem('hq-warm') !== '2aedf9fd31da') {
+      if (navigator.onLine && localStorage.getItem('hq-warm') !== 'b0fe773efb0f') {
         const all = Object.values(p.art).concat(Object.values(p.docs), stepPacks(), p.places_file ? [p.places_file] : [], packsOf(await places), Object.values(p.films || {}).flatMap(f => [f.c, f.t]).filter(Boolean));
         let ok = 0; for (const u of all) { try { const r = await fetch(u); if (r.ok) { await r.arrayBuffer(); ok++; } } catch {} }
-        if (ok === all.length) { localStorage.setItem('hq-warm', '2aedf9fd31da'); toast('Saved for offline use'); }
+        if (ok === all.length) { localStorage.setItem('hq-warm', 'b0fe773efb0f'); toast('Saved for offline use'); }
       }
     } catch {}
   }
